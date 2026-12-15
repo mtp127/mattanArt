@@ -1,0 +1,959 @@
+{
+	"$schema": "https://emdashcms.com/seed.schema.json",
+	"version": "1",
+	"meta": {
+		"name": "Mattan Paluy portfolio",
+		"description": "3D animation portfolio of Mattan Paluy",
+		"author": "Mattan Paluy"
+	},
+	"settings": {
+		"title": "Mattan Paluy",
+		"tagline": "3D animation student making creatures, robots and the rigs that move them.",
+		"seo": {
+			"titleSeparator": "—"
+		}
+	},
+	"blockTypes": [
+		{
+			"slug": "portfolio_statement",
+			"label": "Statement",
+			"description": "A large statement with an optional small label beside it. As the first block, it is the page heading. Line breaks are kept.",
+			"icon": "quotes",
+			"category": "Portfolio",
+			"currentVersion": 1,
+			"versions": [
+				{
+					"version": 1,
+					"fields": [
+						{
+							"slug": "text",
+							"label": "Statement",
+							"type": "text",
+							"required": true,
+							"validation": {
+								"maxLength": 160
+							}
+						},
+						{
+							"slug": "label",
+							"label": "Small label",
+							"type": "string",
+							"validation": {
+								"maxLength": 40
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"slug": "portfolio_selected_work",
+			"label": "Selected work",
+			"description": "Projects with Feature on home page switched on, newest first and up to 12, or the six newest when none are.",
+			"icon": "grid-four",
+			"category": "Portfolio",
+			"currentVersion": 1,
+			"versions": [
+				{
+					"version": 1,
+					"fields": [
+						{
+							"slug": "heading",
+							"label": "Heading",
+							"type": "string",
+							"required": true,
+							"defaultValue": "Selected work",
+							"validation": {
+								"maxLength": 40
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"slug": "portfolio_clients",
+			"label": "Clients",
+			"description": "A line of client names",
+			"icon": "handshake",
+			"category": "Portfolio",
+			"currentVersion": 1,
+			"versions": [
+				{
+					"version": 1,
+					"fields": [
+						{
+							"slug": "heading",
+							"label": "Heading",
+							"type": "string",
+							"required": true,
+							"defaultValue": "Clients",
+							"validation": {
+								"maxLength": 40
+							}
+						},
+						{
+							"slug": "clients",
+							"label": "Clients",
+							"type": "repeater",
+							"required": true,
+							"validation": {
+								"minItems": 1,
+								"maxItems": 40,
+								"subFields": [
+									{
+										"slug": "name",
+										"label": "Name",
+										"type": "string",
+										"required": true
+									}
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"slug": "portfolio_contact",
+			"label": "Contact details",
+			"description": "A heading, an introduction, a large email link and studio details, followed by the social profiles from Settings. As the first block, it is the page heading.",
+			"icon": "envelope-simple",
+			"category": "Portfolio",
+			"currentVersion": 1,
+			"versions": [
+				{
+					"version": 1,
+					"fields": [
+						{
+							"slug": "heading",
+							"label": "Heading",
+							"type": "string",
+							"required": true,
+							"defaultValue": "Get in touch",
+							"validation": {
+								"maxLength": 80
+							}
+						},
+						{
+							"slug": "label",
+							"label": "Small label",
+							"type": "string",
+							"validation": {
+								"maxLength": 40
+							}
+						},
+						{
+							"slug": "intro",
+							"label": "Introduction",
+							"type": "text",
+							"validation": {
+								"maxLength": 400
+							}
+						},
+						{
+							"slug": "email",
+							"label": "Email address",
+							"type": "string",
+							"required": true,
+							"validation": {
+								"maxLength": 254,
+								"pattern": "^[^\\s@:/]+@[^\\s@:/]+\\.[^\\s@:/]+$"
+							}
+						},
+						{
+							"slug": "email_label",
+							"label": "Label above the email in the details",
+							"type": "string",
+							"defaultValue": "Email",
+							"validation": {
+								"maxLength": 40
+							}
+						},
+						{
+							"slug": "details",
+							"label": "Studio details",
+							"type": "repeater",
+							"validation": {
+								"maxItems": 6,
+								"subFields": [
+									{
+										"slug": "label",
+										"label": "Label",
+										"type": "string",
+										"required": true
+									},
+									{
+										"slug": "text",
+										"label": "Text",
+										"type": "string",
+										"required": true
+									},
+									{
+										"slug": "note",
+										"label": "Note (smaller, below the text)",
+										"type": "string"
+									}
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"collections": [
+		{
+			"slug": "projects",
+			"label": "Projects",
+			"labelSingular": "Project",
+			"description": "Work listed at /work. Switch on Feature on home page to show a project in Selected work.",
+			"icon": "briefcase",
+			"sortOrder": 1,
+			"admin": {
+				"listColumns": [
+					"client",
+					"year",
+					"featured"
+				]
+			},
+			"supports": [
+				"drafts",
+				"revisions",
+				"preview",
+				"search",
+				"seo"
+			],
+			"urlPattern": "/work/{slug}",
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Title",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "featured_image",
+					"label": "Cover image",
+					"type": "image",
+					"required": true
+				},
+				{
+					"slug": "video",
+					"label": "Video",
+					"type": "file",
+					"description": "Plays in place of the cover image on the project page; the cover image is its poster."
+				},
+				{
+					"slug": "summary",
+					"label": "Summary",
+					"type": "text",
+					"searchable": true,
+					"validation": {
+						"maxLength": 200
+					}
+				},
+				{
+					"slug": "client",
+					"label": "Context",
+					"type": "string",
+					"searchable": true
+				},
+				{
+					"slug": "year",
+					"label": "Year",
+					"type": "string",
+					"translatable": false
+				},
+				{
+					"slug": "url",
+					"label": "Website",
+					"type": "url",
+					"validation": {
+						"pattern": "^https?://"
+					}
+				},
+				{
+					"slug": "featured",
+					"label": "Feature on home page",
+					"type": "boolean",
+					"defaultValue": false,
+					"translatable": false
+				},
+				{
+					"slug": "content",
+					"label": "Content",
+					"type": "portableText",
+					"searchable": true
+				},
+				{
+					"slug": "gallery",
+					"label": "Gallery",
+					"type": "repeater",
+					"validation": {
+						"maxItems": 24,
+						"subFields": [
+							{
+								"slug": "image",
+								"label": "Image",
+								"type": "image",
+								"required": true
+							},
+							{
+								"slug": "video_url",
+								"label": "Video link (.mp4, plays with the image as its poster)",
+								"type": "url"
+							},
+							{
+								"slug": "caption",
+								"label": "Caption",
+								"type": "string"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"slug": "pages",
+			"label": "Pages",
+			"labelSingular": "Page",
+			"description": "About, Contact, the home page (slug home, shown at /) and any other page, each at /{slug}.",
+			"sortOrder": 2,
+			"supports": [
+				"drafts",
+				"revisions",
+				"preview",
+				"search",
+				"seo"
+			],
+			"urlPattern": "/{slug}",
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Title",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "content",
+					"label": "Content",
+					"type": "portableText",
+					"searchable": true
+				},
+				{
+					"slug": "layout",
+					"label": "Layout",
+					"type": "blocks",
+					"validation": {
+						"allowedTypes": [
+							"portfolio_statement",
+							"portfolio_selected_work",
+							"portfolio_clients",
+							"portfolio_contact"
+						],
+						"maxItems": 20
+					}
+				}
+			]
+		}
+	],
+	"taxonomies": [
+		{
+			"name": "tag",
+			"label": "Disciplines",
+			"labelSingular": "Discipline",
+			"hierarchical": false,
+			"collections": [
+				"projects"
+			],
+			"terms": [
+				{
+					"slug": "animation",
+					"label": "Animation"
+				},
+				{
+					"slug": "rigging",
+					"label": "Rigging"
+				},
+				{
+					"slug": "technical-art",
+					"label": "Technical art"
+				},
+				{
+					"slug": "3d",
+					"label": "3D"
+				},
+				{
+					"slug": "2d",
+					"label": "2D"
+				},
+				{
+					"slug": "drawing",
+					"label": "Drawing"
+				}
+			]
+		}
+	],
+	"menus": [
+		{
+			"name": "primary",
+			"label": "Primary navigation",
+			"items": [
+				{
+					"type": "custom",
+					"label": "Work",
+					"url": "/work"
+				},
+				{
+					"type": "custom",
+					"label": "About",
+					"url": "/about"
+				},
+				{
+					"type": "custom",
+					"label": "Contact",
+					"url": "/contact"
+				}
+			]
+		},
+		{
+			"name": "footer",
+			"label": "Want to work together?",
+			"items": [
+				{
+					"type": "custom",
+					"label": "Get in touch",
+					"url": "/contact"
+				}
+			]
+		}
+	],
+	"content": {
+		"pages": [
+			{
+				"id": "home",
+				"slug": "home",
+				"status": "published",
+				"data": {
+					"title": "Home",
+					"layout": [
+						{
+							"_type": "portfolio_statement",
+							"_version": 1,
+							"_key": "statement",
+							"label": "Work 2023–2026",
+							"text": "3D animation and technical art.\nCreatures, robots and the rigs that move them."
+						},
+						{
+							"_type": "portfolio_selected_work",
+							"_version": 1,
+							"_key": "selected-work",
+							"heading": "Selected work"
+						}
+					]
+				}
+			},
+			{
+				"id": "about",
+				"slug": "about",
+				"status": "published",
+				"data": {
+					"title": "About",
+					"content": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "I’m Mattan Paluy, a 3D animation student in the Visualization program at Texas A&M, based in Austin, Texas.",
+									"_key": "a1-s"
+								}
+							],
+							"_key": "a1"
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "I work mostly in Blender, and I enjoy the technical side of animation as much as the animation itself: building rigs and deformation setups that make a creature or a machine move the way it should.",
+									"_key": "a2-s"
+								}
+							],
+							"_key": "a2"
+						},
+						{
+							"_type": "block",
+							"style": "h2",
+							"children": [
+								{
+									"_type": "span",
+									"text": "Tools",
+									"_key": "a3-s"
+								}
+							],
+							"_key": "a3"
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "Blender",
+									"_key": "a4-0-s"
+								}
+							],
+							"_key": "a4-0",
+							"listItem": "bullet",
+							"level": 1
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "Premiere Pro and DaVinci Resolve",
+									"_key": "a4-1-s"
+								}
+							],
+							"_key": "a4-1",
+							"listItem": "bullet",
+							"level": 1
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "Photoshop and Adobe Animate",
+									"_key": "a4-2-s"
+								}
+							],
+							"_key": "a4-2",
+							"listItem": "bullet",
+							"level": 1
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "Graphite, ink, charcoal and watercolor",
+									"_key": "a4-3-s"
+								}
+							],
+							"_key": "a4-3",
+							"listItem": "bullet",
+							"level": 1
+						},
+						{
+							"_type": "block",
+							"style": "h2",
+							"children": [
+								{
+									"_type": "span",
+									"text": "Showcases",
+									"_key": "a5-s"
+								}
+							],
+							"_key": "a5"
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "Vizagogo 33, Technical Art showcase (2026): Fish deformation rig",
+									"_key": "a6-0-s"
+								}
+							],
+							"_key": "a6-0",
+							"listItem": "bullet",
+							"level": 1
+						}
+					]
+				}
+			},
+			{
+				"id": "contact",
+				"slug": "contact",
+				"status": "published",
+				"data": {
+					"title": "Contact",
+					"layout": [
+						{
+							"_type": "portfolio_contact",
+							"_version": 1,
+							"_key": "contact",
+							"heading": "Get in touch.",
+							"label": "Contact",
+							"intro": "For internships, collaborations or questions about my work, send me an email.",
+							"email": "mattan@paluy.org",
+							"email_label": "Email",
+							"details": [
+								{
+									"label": "Based in",
+									"text": "Austin, Texas"
+								},
+								{
+									"label": "ArtStation",
+									"text": "mtp127.artstation.com"
+								}
+							]
+						}
+					]
+				}
+			}
+		],
+		"projects": [
+			{
+				"id": "running-cycle",
+				"slug": "running-cycle",
+				"status": "published",
+				"data": {
+					"title": "Running cycle",
+					"year": "2023",
+					"featured": false,
+					"summary": "A 2D run cycle made in Photoshop and Animate as a high school animation project.",
+					"featured_image": {
+						"$media": {
+							"url": "https://cdnb.artstation.com/p/assets/images/images/060/137/517/original/mattan-paluy-ken-playground-2.gif",
+							"alt": "A 2D character running in a loop"
+						}
+					},
+					"client": "High school project"
+				},
+				"taxonomies": {
+					"tag": [
+						"2d",
+						"animation"
+					]
+				}
+			},
+			{
+				"id": "spiderbot",
+				"slug": "spiderbot",
+				"status": "published",
+				"data": {
+					"title": "Spiderbot",
+					"year": "2023",
+					"featured": true,
+					"summary": "A spider-legged robot modelled, rigged and animated in Blender.",
+					"featured_image": {
+						"$media": {
+							"url": "https://cdnb.artstation.com/p/assets/covers/images/060/797/815/large/mattan-paluy-mattan-paluy-0240.jpg",
+							"alt": "Spiderbot, a robot with spider legs"
+						}
+					},
+					"video": {
+						"$media": {
+							"url": "https://cdn.artstation.com/p/video_sources/002/444/101/spiderbot-final.mp4"
+						}
+					},
+					"gallery": [
+						{
+							"image": {
+								"$media": {
+									"url": "https://cdnb.artstation.com/p/assets/images/images/060/797/779/large/mattan-paluy-rig.jpg",
+									"alt": "Rig"
+								}
+							},
+							"caption": "Rig"
+						}
+					]
+				},
+				"taxonomies": {
+					"tag": [
+						"3d",
+						"animation",
+						"rigging"
+					]
+				}
+			},
+			{
+				"id": "viz-admission-portfolio",
+				"slug": "viz-admission-portfolio",
+				"status": "published",
+				"data": {
+					"title": "Texas A&M Viz admission portfolio",
+					"year": "2025",
+					"featured": true,
+					"summary": "My accepted transfer portfolio for the Visualization program at Texas A&M: animation alongside drawing, painting and photography.",
+					"featured_image": {
+						"$media": {
+							"url": "https://cdna.artstation.com/p/assets/video_clips/images/084/993/504/large/mattan-paluy-thumb.jpg",
+							"alt": "Spiderbot animation still"
+						}
+					},
+					"client": "Admission portfolio",
+					"video": {
+						"$media": {
+							"url": "https://cdn.artstation.com/p/video_sources/002/444/104/spiderbot-final.mp4"
+						}
+					},
+					"gallery": [
+						{
+							"image": {
+								"$media": {
+									"url": "https://cdna.artstation.com/p/assets/images/images/085/431/654/large/mattan-paluy-img-1076.jpg",
+									"alt": "Still life exercise 1/4, graphite, 2024"
+								}
+							},
+							"caption": "Still life exercise 1/4, graphite, 2024"
+						},
+						{
+							"image": {
+								"$media": {
+									"url": "https://cdnb.artstation.com/p/assets/images/images/085/431/661/large/mattan-paluy-img-1075.jpg",
+									"alt": "Still life exercise 2/4, graphite, 2024"
+								}
+							},
+							"caption": "Still life exercise 2/4, graphite, 2024"
+						},
+						{
+							"image": {
+								"$media": {
+									"url": "https://cdnb.artstation.com/p/assets/images/images/085/431/665/large/mattan-paluy-img-1071.jpg",
+									"alt": "Still life exercise 3/4, graphite, 2024"
+								}
+							},
+							"caption": "Still life exercise 3/4, graphite, 2024"
+						},
+						{
+							"image": {
+								"$media": {
+									"url": "https://cdna.artstation.com/p/assets/images/images/084/993/594/large/mattan-paluy-img-1070.jpg",
+									"alt": "Still life exercise 4/4, graphite, 2024"
+								}
+							},
+							"caption": "Still life exercise 4/4, graphite, 2024"
+						},
+						{
+							"image": {
+								"$media": {
+									"url": "https://cdnb.artstation.com/p/assets/images/images/085/431/677/large/mattan-paluy-image.jpg",
+									"alt": "Still life exercise reference photo"
+								}
+							},
+							"caption": "Still life exercise reference photo"
+						},
+						{
+							"image": {
+								"$media": {
+									"url": "https://cdna.artstation.com/p/assets/images/images/084/993/624/large/mattan-paluy-img-1095.jpg",
+									"alt": "Observational drawing (hands), graphite, 2024"
+								}
+							},
+							"caption": "Observational drawing (hands), graphite, 2024"
+						},
+						{
+							"image": {
+								"$media": {
+									"url": "https://cdna.artstation.com/p/assets/images/images/084/993/622/large/mattan-paluy-img-1094.jpg",
+									"alt": "Observational drawing (people), graphite, 2024"
+								}
+							},
+							"caption": "Observational drawing (people), graphite, 2024"
+						},
+						{
+							"image": {
+								"$media": {
+									"url": "https://cdna.artstation.com/p/assets/images/images/085/432/308/large/mattan-paluy-img-1050.jpg",
+									"alt": "Observational drawing (dog), ink, 2024"
+								}
+							},
+							"caption": "Observational drawing (dog), ink, 2024"
+						},
+						{
+							"image": {
+								"$media": {
+									"url": "https://cdna.artstation.com/p/assets/images/images/084/993/666/large/mattan-paluy-img-1065.jpg",
+									"alt": "Painted pumpkin, charcoal, 2024"
+								}
+							},
+							"caption": "Painted pumpkin, charcoal, 2024"
+						},
+						{
+							"image": {
+								"$media": {
+									"url": "https://cdna.artstation.com/p/assets/images/images/084/993/562/large/mattan-paluy-img-1070.jpg",
+									"alt": "Apple, colored pencils, 2025"
+								}
+							},
+							"caption": "Apple, colored pencils, 2025"
+						},
+						{
+							"image": {
+								"$media": {
+									"url": "https://cdna.artstation.com/p/assets/images/images/084/993/532/large/mattan-paluy-img-1091.jpg",
+									"alt": "Kamo river, watercolor and ink, 2025"
+								}
+							},
+							"caption": "Kamo river, watercolor and ink, 2025"
+						},
+						{
+							"image": {
+								"$media": {
+									"url": "https://cdna.artstation.com/p/assets/images/images/084/993/616/large/mattan-paluy-img-1056.jpg",
+									"alt": "Nara deer, graphite, 2024"
+								}
+							},
+							"caption": "Nara deer, graphite, 2024"
+						},
+						{
+							"image": {
+								"$media": {
+									"url": "https://cdnb.artstation.com/p/assets/images/images/084/993/609/large/mattan-paluy-img-1093.jpg",
+									"alt": "Train station, ink, 2025"
+								}
+							},
+							"caption": "Train station, ink, 2025"
+						},
+						{
+							"image": {
+								"$media": {
+									"url": "https://cdnb.artstation.com/p/assets/images/images/084/994/159/large/mattan-paluy-untitled-artwork.jpg",
+									"alt": "Roads in Japan, photography, 2024"
+								}
+							},
+							"caption": "Roads in Japan, photography, 2024"
+						},
+						{
+							"image": {
+								"$media": {
+									"url": "https://cdnb.artstation.com/p/assets/images/images/084/994/165/large/mattan-paluy-untitled-artwork2.jpg",
+									"alt": "Wildlife in Japan, photography, 2024"
+								}
+							},
+							"caption": "Wildlife in Japan, photography, 2024"
+						}
+					]
+				},
+				"taxonomies": {
+					"tag": [
+						"animation",
+						"drawing"
+					]
+				}
+			},
+			{
+				"id": "fish-deformation-rig",
+				"slug": "fish-deformation-rig",
+				"status": "published",
+				"data": {
+					"title": "Fish deformation rig",
+					"year": "2026",
+					"featured": true,
+					"summary": "A photoscanned fish rigged to a path curve that drives both its direction and the wiggle it uses to pick up speed.",
+					"featured_image": {
+						"$media": {
+							"url": "https://cdna.artstation.com/p/assets/video_clips/images/104/693/510/large/mattan-paluy-d439b2cfde666fe185a864ebe8405827.jpg",
+							"alt": "A photoscanned fish swimming along a curve"
+						}
+					},
+					"client": "Personal project",
+					"video": {
+						"$media": {
+							"url": "https://cdn.artstation.com/p/video_sources/003/609/066/65560d7846d7e13685c064bbf9dbf0cb-fish-final-small.mp4"
+						}
+					},
+					"content": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "A personal project exploring animation with modifiers. The fish is a photoscanned fish I cleaned up and rigged to a path curve that captures both the general direction of the fish and the wiggles the fish does to increase its speed.",
+									"_key": "f1-s"
+								}
+							],
+							"_key": "f1"
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "Presented at Vizagogo 33 in the Technical Art showcase.",
+									"_key": "f2-s"
+								}
+							],
+							"_key": "f2"
+						}
+					]
+				},
+				"taxonomies": {
+					"tag": [
+						"technical-art",
+						"rigging",
+						"animation"
+					]
+				}
+			},
+			{
+				"id": "wind-bot",
+				"slug": "wind-bot",
+				"status": "published",
+				"data": {
+					"title": "Wind bot",
+					"year": "2026",
+					"featured": true,
+					"summary": "A small robot animated in Blender, with a look at its rig and how it was built.",
+					"featured_image": {
+						"$media": {
+							"url": "https://cdnb.artstation.com/p/assets/video_clips/images/104/695/057/large/mattan-paluy-b5da7ec823d7ce1d0ed4391e1cf43acd.jpg",
+							"alt": "Wind bot, a small 3D robot"
+						}
+					},
+					"video": {
+						"$media": {
+							"url": "https://cdn.artstation.com/p/video_sources/003/609/151/42d13e0317d3ba9e0e125c4ad6796bd4-finalv2-withcred.mp4"
+						}
+					},
+					"gallery": [
+						{
+							"image": {
+								"$media": {
+									"url": "https://cdnb.artstation.com/p/assets/video_clips/images/104/695/279/large/mattan-paluy-5daa9e395acd1f05570a35f4e4387b5b.jpg",
+									"alt": "Rig"
+								}
+							},
+							"caption": "Rig",
+							"video_url": "https://cdn.artstation.com/p/video_sources/003/609/160/fe045c86a23dc133c3f1518ea7ac24bc-rig.mp4"
+						},
+						{
+							"image": {
+								"$media": {
+									"url": "https://cdna.artstation.com/p/assets/video_clips/images/104/695/092/large/mattan-paluy-2cd93bd6cf4438639edb40ef8c0fa7ae.jpg",
+									"alt": "Building the bot"
+								}
+							},
+							"caption": "Building the bot",
+							"video_url": "https://cdn.artstation.com/p/video_sources/003/609/154/728c2fd2397e59db23f00ce2020b6c70-0001-0558.mp4"
+						}
+					]
+				},
+				"taxonomies": {
+					"tag": [
+						"3d",
+						"animation",
+						"rigging",
+						"technical-art"
+					]
+				}
+			}
+		]
+	}
+}
