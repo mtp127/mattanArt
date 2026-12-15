@@ -72,7 +72,6 @@ const pageCtx = createPublicPageContext({
 	siteName: siteTitle,
 });
 
-const isLoggedIn = Boolean(Astro.locals.user);
 
 const menuItems = (menu?.items ?? []).filter((item) => item.label.trim());
 
@@ -189,7 +188,7 @@ const year = new Date().getFullYear();
 						}
 					</a>
 					{
-						(menuItems.length > 0 || isLoggedIn) && (
+						menuItems.length > 0 && (
 							<nav class="site-nav" aria-label="Main">
 								<ul>
 									{menuItems.map((item) => (
@@ -208,13 +207,6 @@ const year = new Date().getFullYear();
 											</a>
 										</li>
 									))}
-									{isLoggedIn && (
-										<li>
-											<a href="/_emdash/admin" class="site-nav__admin">
-												Admin
-											</a>
-										</li>
-									)}
 								</ul>
 							</nav>
 						)
