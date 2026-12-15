@@ -41,6 +41,9 @@ const sizes =
 		{
 			clip ? (
 				<video
+					controlslist="nodownload noremoteplayback noplaybackrate"
+					disablepictureinpicture
+					disableremoteplayback
 					src={clip}
 					poster={poster}
 					autoplay
@@ -49,8 +52,6 @@ const sizes =
 					playsinline
 					preload="metadata"
 					aria-hidden="true"
-					disablepictureinpicture
-					disableremoteplayback
 					data-loop
 				/>
 			) : (

@@ -244,6 +244,18 @@ const year = new Date().getFullYear();
 				<p class="site-footer__bottom label">© {year} {siteTitle}</p>
 			</div>
 		</footer>
+		<script>
+			// Discourage saving the work: no right-click menu or dragging on
+			// images and videos. This deters casual saving; it can't stop
+			// someone determined.
+			const isMedia = (target: EventTarget | null) =>
+				target instanceof Element && Boolean(target.closest("img, video, picture, .media"));
+			for (const type of ["contextmenu", "dragstart"]) {
+				document.addEventListener(type, (event) => {
+					if (isMedia(event.target)) event.preventDefault();
+				});
+			}
+		</script>
 		<EmDashBodyEnd page={pageCtx} />
 
 

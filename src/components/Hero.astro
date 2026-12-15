@@ -23,6 +23,9 @@ const text = (lead?.data.hero_text ?? lead?.data.summary)?.trim();
 		<section class="hero frame" id="top" aria-labelledby="hero-title">
 			<div class="hero__stage">
 				<video
+					controlslist="nodownload noremoteplayback noplaybackrate"
+					disablepictureinpicture
+					disableremoteplayback
 					src={video}
 					poster={poster}
 					autoplay
