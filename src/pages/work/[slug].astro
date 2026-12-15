@@ -360,7 +360,7 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 		{
 			credits.length > 0 && (
 				<section class="case-credits frame" aria-labelledby="case-credits-heading">
-					<h2 class="case-credits__heading" id="case-credits-heading">Team</h2>
+					<h2 class="case-credits__heading" id="case-credits-heading">{team ? "Team" : "Credits"}</h2>
 					<ul role="list" {...project.edit.credits}>
 						{credits.map((line) => (
 							<li>{line}</li>

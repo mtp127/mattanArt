@@ -49,6 +49,8 @@ const sizes =
 					playsinline
 					preload="metadata"
 					aria-hidden="true"
+					disablepictureinpicture
+					disableremoteplayback
 					data-loop
 				/>
 			) : (
@@ -85,6 +87,15 @@ const sizes =
 
 	.clip-card__media {
 		aspect-ratio: 16 / 9;
+	}
+	/* Card clips are decoration: no native play or pause overlay */
+	.clip-card__media video {
+		pointer-events: none;
+	}
+	.clip-card__media video::-webkit-media-controls,
+	.clip-card__media video::-webkit-media-controls-start-playback-button {
+		display: none !important;
+		-webkit-appearance: none;
 	}
 
 	.clip-card--small .clip-card__media {
