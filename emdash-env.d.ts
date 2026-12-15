@@ -16,7 +16,7 @@ export interface Project {
   client?: string;
   year?: string;
   url?: string;
-  featured?: boolean;
+  section: "Current work" | "Older work";
   content?: PortableTextBlock[];
   gallery?: { "image": { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } }; "video_url"?: string | null; "caption"?: string | null }[];
   createdAt: Date;

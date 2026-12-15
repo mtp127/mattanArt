@@ -1,20 +1,32 @@
 import { getEmDashCollection } from "emdash";
 
+/** The values of a project's Section field, as the admin stores them. */
+export const CURRENT_WORK = "Current work";
+export const OLDER_WORK = "Older work";
+
 /**
- * The projects marked Feature on home page, newest first, or the six newest
- * when none are. Both queries are request-cached, so the page and the
- * Selected work block share them.
+ * Every published project, newest first. The home page splits them into
+ * Current work and Older work by their Section field. The query is
+ * request-cached, so the page and the Selected work block share it.
  */
 export async function getSelectedWork() {
-	const featured = await getEmDashCollection("projects", {
-		// Booleans are stored as 0/1 and `where` values are strings
-		where: { featured: "1" },
-		orderBy: { published_at: "desc" },
-		limit: 12,
-	});
-	if (featured.error || featured.entries.length > 0) return featured;
 	return getEmDashCollection("projects", {
 		orderBy: { published_at: "desc" },
-		limit: 6,
+		limit: 48,
 	});
+}
+
+/**
+ * Splits projects by their Section field. A project with no Section yet
+ * counts as current, so new work shows up front until it is moved.
+ */
+export function splitBySection<T extends { data: { section?: string | null } }>(
+	projects: T[],
+): { current: T[]; older: T[] } {
+	const current: T[] = [];
+	const older: T[] = [];
+	for (const project of projects) {
+		(project.data.section === OLDER_WORK ? older : current).push(project);
+	}
+	return { current, older };
 }

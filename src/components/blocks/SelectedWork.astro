@@ -2,7 +2,11 @@
 import type { BlockComponentProps } from "emdash/ui";
 import type { PageLayoutBlock } from "../../../emdash-env";
 import ProjectCard from "../ProjectCard.astro";
-import { getSelectedWork } from "../../utils/selected-work";
+import {
+	getSelectedWork,
+	splitBySection,
+	OLDER_WORK,
+} from "../../utils/selected-work";
 
 type SelectedWorkBlock = Extract<
 	PageLayoutBlock,
@@ -12,9 +16,9 @@ type Props = BlockComponentProps<SelectedWorkBlock>;
 
 const { value, blockKey } = Astro.props;
 const { entries: projects } = await getSelectedWork();
+const { current, older } = splitBySection(projects);
 const isLoggedIn = Boolean(Astro.locals.user);
 const idPrefix = encodeURIComponent(blockKey);
-const headingId = `${idPrefix}-heading`;
 const emptyHeadingId = `${idPrefix}-empty-heading`;
 
 // Column widths by breakpoint, as [minimum viewport width, CSS length]
@@ -70,30 +74,46 @@ function sizesFor(
 
 // A last card that would open a pair has no partner, so it goes wide
 // instead of leaving half a row empty.
-const cards = projects.map((project, i) => {
-	const next = pattern[i % pattern.length] ?? pattern[0];
-	const isLonely =
-		i === projects.length - 1 && next.placement.startsWith("start");
-	const slot = isLonely ? pattern[0] : next;
-	return {
-		project,
-		layout: slot.layout,
-		placement: slot.placement,
-		sizes: sizesFor(slot, project.data.featured_image),
-	};
-});
+function cardsFor(group: typeof projects) {
+	return group.map((project, i) => {
+		const next = pattern[i % pattern.length] ?? pattern[0];
+		const isLonely =
+			i === group.length - 1 && next.placement.startsWith("start");
+		const slot = isLonely ? pattern[0] : next;
+		return {
+			project,
+			layout: slot.layout,
+			placement: slot.placement,
+			sizes: sizesFor(slot, project.data.featured_image),
+		};
+	});
+}
 
-const count = String(projects.length).padStart(2, "0");
+// Current work first, under the block's heading, then Older work. A group
+// with no projects is left out.
+const groups = [
+	{ key: "current", heading: value.heading, entries: current },
+	{ key: "older", heading: OLDER_WORK, entries: older },
+]
+	.filter((group) => group.entries.length > 0)
+	.map((group, g) => ({
+		...group,
+		id: `${idPrefix}-${group.key}`,
+		count: String(group.entries.length).padStart(2, "0"),
+		cards: cardsFor(group.entries),
+		first: g === 0,
+	}));
 ---
 
 {
 	projects.length > 0 ? (
-		<section class="work frame" aria-labelledby={headingId}>
+		groups.map((group) => (
+		<section class="work frame" aria-labelledby={`${group.id}-heading`}>
 			<div class="work__head">
-				<h2 class="label work__heading" id={headingId}>
-					{value.heading} ({count})
+				<h2 class="label work__heading" id={`${group.id}-heading`}>
+					{group.heading} ({group.count})
 				</h2>
-				<a href="/work" class="arrow-link work__index-link">
+				{group.first && <a href="/work" class="arrow-link work__index-link">
 					Full index
 					<svg
 						viewBox="0 0 24 24"
@@ -106,10 +126,10 @@ const count = String(projects.length).padStart(2, "0");
 					>
 						<path d="M4 12h16M13 5l7 7-7 7" />
 					</svg>
-				</a>
+				</a>}
 			</div>
 			<ol class="work__grid" role="list">
-				{cards.map(({ project, layout, placement, sizes }, i) => (
+				{group.cards.map(({ project, layout, placement, sizes }, i) => (
 					<li class:list={["work__item", `work__item--${placement}`]}>
 						<ProjectCard
 							title={project.data.title}
@@ -121,14 +141,15 @@ const count = String(projects.length).padStart(2, "0");
 							index={i + 1}
 							layout={layout}
 							sizes={sizes}
-							priority={i === 0}
-							idPrefix={`${idPrefix}-card`}
+							priority={group.first && i === 0}
+							idPrefix={`${group.id}-card`}
 							edit={project.edit}
 						/>
 					</li>
 				))}
 			</ol>
 		</section>
+		))
 	) : (
 		<section class="frame" aria-labelledby={emptyHeadingId}>
 			<div class="empty">
@@ -152,6 +173,10 @@ const count = String(projects.length).padStart(2, "0");
 }
 
 <style>
+	.work + .work {
+		margin-block-start: clamp(var(--spacing-3xl), 2rem + 6vw, var(--spacing-5xl));
+	}
+
 	.work__head {
 		display: flex;
 		flex-wrap: wrap;

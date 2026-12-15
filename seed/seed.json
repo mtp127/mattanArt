@@ -49,7 +49,7 @@
 		{
 			"slug": "portfolio_selected_work",
 			"label": "Selected work",
-			"description": "Projects with Feature on home page switched on, newest first and up to 12, or the six newest when none are.",
+			"description": "All published projects, newest first, in two groups: Current work, then Older work, by each project's Section.",
 			"icon": "grid-four",
 			"category": "Portfolio",
 			"currentVersion": 1,
@@ -62,7 +62,7 @@
 							"label": "Heading",
 							"type": "string",
 							"required": true,
-							"defaultValue": "Selected work",
+							"defaultValue": "Current work",
 							"validation": {
 								"maxLength": 40
 							}
@@ -207,14 +207,14 @@
 			"slug": "projects",
 			"label": "Projects",
 			"labelSingular": "Project",
-			"description": "Work listed at /work. Switch on Feature on home page to show a project in Selected work.",
+			"description": "Work listed at /work. Set Section to Current work or Older work to choose where a project shows on the home page.",
 			"icon": "briefcase",
 			"sortOrder": 1,
 			"admin": {
 				"listColumns": [
-					"client",
+					"section",
 					"year",
-					"featured"
+					"client"
 				]
 			},
 			"supports": [
@@ -275,11 +275,19 @@
 					}
 				},
 				{
-					"slug": "featured",
-					"label": "Feature on home page",
-					"type": "boolean",
-					"defaultValue": false,
-					"translatable": false
+					"slug": "section",
+					"label": "Section",
+					"type": "select",
+					"required": true,
+					"defaultValue": "Current work",
+					"translatable": false,
+					"description": "Current work leads the home page. Move a project to Older work when newer work replaces it.",
+					"validation": {
+						"options": [
+							"Current work",
+							"Older work"
+						]
+					}
 				},
 				{
 					"slug": "content",
@@ -451,7 +459,7 @@
 							"_type": "portfolio_selected_work",
 							"_version": 1,
 							"_key": "selected-work",
-							"heading": "Selected work"
+							"heading": "Current work"
 						}
 					]
 				}
@@ -623,7 +631,6 @@
 				"data": {
 					"title": "Running cycle",
 					"year": "2023",
-					"featured": false,
 					"summary": "A 2D run cycle made in Photoshop and Animate as a high school animation project.",
 					"featured_image": {
 						"$media": {
@@ -631,7 +638,8 @@
 							"alt": "A 2D character running in a loop"
 						}
 					},
-					"client": "High school project"
+					"client": "High school project",
+					"section": "Older work"
 				},
 				"taxonomies": {
 					"tag": [
@@ -647,7 +655,6 @@
 				"data": {
 					"title": "Spiderbot",
 					"year": "2023",
-					"featured": true,
 					"summary": "A spider-legged robot modelled, rigged and animated in Blender.",
 					"featured_image": {
 						"$media": {
@@ -670,7 +677,8 @@
 							},
 							"caption": "Rig"
 						}
-					]
+					],
+					"section": "Current work"
 				},
 				"taxonomies": {
 					"tag": [
@@ -687,7 +695,6 @@
 				"data": {
 					"title": "Texas A&M Viz admission portfolio",
 					"year": "2025",
-					"featured": true,
 					"summary": "My accepted transfer portfolio for the Visualization program at Texas A&M: animation alongside drawing, painting and photography.",
 					"featured_image": {
 						"$media": {
@@ -837,7 +844,8 @@
 							},
 							"caption": "Wildlife in Japan, photography, 2024"
 						}
-					]
+					],
+					"section": "Older work"
 				},
 				"taxonomies": {
 					"tag": [
@@ -853,7 +861,6 @@
 				"data": {
 					"title": "Fish deformation rig",
 					"year": "2026",
-					"featured": true,
 					"summary": "A photoscanned fish rigged to a path curve that drives both its direction and the wiggle it uses to pick up speed.",
 					"featured_image": {
 						"$media": {
@@ -892,7 +899,8 @@
 							],
 							"_key": "f2"
 						}
-					]
+					],
+					"section": "Current work"
 				},
 				"taxonomies": {
 					"tag": [
@@ -909,7 +917,6 @@
 				"data": {
 					"title": "Wind bot",
 					"year": "2026",
-					"featured": true,
 					"summary": "A small robot animated in Blender, with a look at its rig and how it was built.",
 					"featured_image": {
 						"$media": {
@@ -943,7 +950,8 @@
 							"caption": "Building the bot",
 							"video_url": "https://cdn.artstation.com/p/video_sources/003/609/154/728c2fd2397e59db23f00ce2020b6c70-0001-0558.mp4"
 						}
-					]
+					],
+					"section": "Current work"
 				},
 				"taxonomies": {
 					"tag": [
