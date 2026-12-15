@@ -143,9 +143,9 @@ async function find(slug) {
 }
 for (const p of NEW_PROJECTS) {
 	if (await find(p.slug)) { log(`project ${p.slug} exists, skipped`); continue; }
-	await client.create("projects", { slug: p.slug, data: p.data, status: p.status });
-	const created = await find(p.slug);
-	if (p.status === "published" && created?.status !== "published") await client.publish("projects", p.slug);
+	// The API creates drafts only; publish afterwards
+	await client.create("projects", { slug: p.slug, data: p.data });
+	if (p.status === "published") await client.publish("projects", p.slug);
 	log(`created ${p.slug} (${p.status})`);
 }
 
