@@ -4,6 +4,7 @@ import { EmDashBodyEnd, EmDashBodyStart, EmDashHead } from "emdash/ui";
 import { createPublicPageContext } from "emdash/page";
 import { Font } from "astro:assets";
 import { getSocialLinks } from "../utils/social";
+import { CONTACT_EMAIL, PROFILE_LINKS } from "../site";
 import "../styles/tokens.css";
 import "../styles/prose.css";
 import "../styles/theme.css";
@@ -139,6 +140,7 @@ const year = new Date().getFullYear();
 		<title>{fullTitle}</title>
 		<EmDashHead page={pageCtx} />
 		<Font cssVariable="--font-sans" preload={[{ style: "normal" }]} />
+		<Font cssVariable="--font-display" preload={[{ weight: 600 }]} />
 		<Font cssVariable="--font-mono" />
 		<link
 			rel="alternate"
@@ -225,175 +227,33 @@ const year = new Date().getFullYear();
 			<slot />
 		</main>
 
-		<footer class="site-footer">
+		<footer class="site-footer" id="contact">
+			<div class="frame site-footer__inner">
+				<div class="site-footer__contact">
+					<h2 class="label">Contact</h2>
+					<a href={`mailto:${CONTACT_EMAIL}`} class="site-footer__email">
+						{CONTACT_EMAIL}
+					</a>
+				</div>
+				<ul class="site-footer__links" role="list">
+					{
+						[...PROFILE_LINKS, ...socialLinks].map((link) => (
+							<li>
+								<a href={link.href} rel="me noopener" target="_blank">
+									{link.label}
+									<span class="sr-only">(opens in a new tab)</span>
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</div>
 			<div class="frame">
-				{
-					showCta && (
-						<div class="site-footer__cta">
-							{ctaHeading && (
-								<h2 class="site-footer__cta-title">{ctaHeading}</h2>
-							)}
-							<div class="site-footer__cta-links">
-								{ctaLinks.map((item) => (
-									<a
-										href={item.url}
-										target={item.target}
-										rel={
-											item.target === "_blank"
-												? "noopener noreferrer"
-												: undefined
-										}
-										class="arrow-link site-footer__cta-link"
-									>
-										{item.label}
-										<svg
-											viewBox="0 0 24 24"
-											fill="none"
-											stroke="currentColor"
-											stroke-width="1.5"
-											stroke-linecap="round"
-											stroke-linejoin="round"
-											aria-hidden="true"
-										>
-											<path d="M4 12h16M13 5l7 7-7 7" />
-										</svg>
-									</a>
-								))}
-							</div>
-						</div>
-					)
-				}
-				<div class="site-footer__grid">
-					{tagline && <p class="site-footer__tagline">{tagline}</p>}
-					<div class="site-footer__cols">
-						{
-							menuItems.length > 0 && (
-								<nav class="site-footer__col" aria-labelledby="footer-index">
-									<h2 id="footer-index" class="label">
-										Index
-									</h2>
-									<ul class="site-footer__links">
-										{menuItems.map((item) => (
-											<li>
-												<a
-													href={item.url}
-													target={item.target}
-													rel={
-														item.target === "_blank"
-															? "noopener noreferrer"
-															: undefined
-													}
-												>
-													{item.label}
-												</a>
-											</li>
-										))}
-									</ul>
-								</nav>
-							)
-						}
-						{
-							socialLinks.length > 0 && (
-								<div class="site-footer__col">
-									<h2 class="label">Follow</h2>
-									<ul class="site-footer__links">
-										{socialLinks.map((link) => (
-											<li>
-												<a href={link.href} rel="me">
-													{link.label}
-												</a>
-											</li>
-										))}
-									</ul>
-								</div>
-							)
-						}
-						<div class="site-footer__col">
-							<h2 id="footer-theme" class="label">Theme</h2>
-							<div
-								class="theme-switcher"
-								role="group"
-								aria-labelledby="footer-theme"
-							>
-								<button
-									type="button"
-									class="theme-btn"
-									data-theme="light"
-									aria-pressed="false">Light</button
-								>
-								<button
-									type="button"
-									class="theme-btn"
-									data-theme="dark"
-									aria-pressed="false">Dark</button
-								>
-								<button
-									type="button"
-									class="theme-btn"
-									data-theme="system"
-									aria-pressed="false">System</button
-								>
-							</div>
-						</div>
-					</div>
-				</div>
-				<div class="site-footer__wordmark" aria-hidden="true">
-					<span style={`--chars: ${wordmarkChars}`}>{siteTitle}</span>
-				</div>
-				<div class="site-footer__bottom label">
-					<p>© {year} {siteTitle}</p>
-					<p>Powered by <a href="https://emdashcms.com">EmDash</a></p>
-				</div>
+				<p class="site-footer__bottom label">© {year} {siteTitle}</p>
 			</div>
 		</footer>
 		<EmDashBodyEnd page={pageCtx} />
 
-		<script>
-			// Theme switcher
-			const THEME_REGEX = /theme=([^;]+)/;
-			const themeBtns =
-				document.querySelectorAll<HTMLButtonElement>(".theme-btn");
-			const root = document.documentElement;
-
-			function setTheme(theme: string) {
-				if (theme !== "light" && theme !== "dark" && theme !== "system") {
-					theme = "system";
-				}
-				const secure = location.protocol === "https:" ? "; Secure" : "";
-				if (theme === "system") {
-					document.cookie = `theme=; path=/; max-age=0; SameSite=Lax${secure}`;
-					root.classList.remove("light", "dark");
-				} else {
-					document.cookie = `theme=${theme}; path=/; max-age=31536000; SameSite=Lax${secure}`;
-					root.classList.remove("light", "dark");
-					root.classList.add(theme);
-				}
-				updateActiveBtn(theme);
-			}
-
-			function updateActiveBtn(theme: string) {
-				themeBtns.forEach((btn) => {
-					const active = btn.dataset.theme === theme;
-					btn.classList.toggle("active", active);
-					btn.setAttribute("aria-pressed", String(active));
-				});
-			}
-
-			function getStoredTheme(): string {
-				const match = document.cookie.match(THEME_REGEX);
-				return match ? match[1] : "system";
-			}
-
-			// Initialize - apply stored theme on load
-			const storedTheme = getStoredTheme();
-			setTheme(storedTheme);
-
-			themeBtns.forEach((btn) => {
-				btn.addEventListener("click", () => {
-					setTheme(btn.dataset.theme || "system");
-				});
-			});
-		</script>
 
 		<style is:global>
 			/*
@@ -747,8 +607,7 @@ const year = new Date().getFullYear();
 				align-items: baseline;
 				justify-content: space-between;
 				gap: var(--spacing-sm) var(--spacing-xl);
-				padding-block: 1.25rem;
-				border-block-end: 1px solid var(--color-border);
+				padding-block: 1.5rem;
 			}
 
 			.site-header__bar--logo {
@@ -807,197 +666,81 @@ const year = new Date().getFullYear();
 				color: var(--color-muted);
 			}
 
-			/* Footer. Clipped so an unusually wide wordmark can't widen the page. */
+			/* Footer: the contact email, large, and outside profiles */
 			.site-footer {
 				margin-block-start: var(--section-gap);
-				overflow-x: clip;
+				border-block-start: 1px solid var(--color-border);
 			}
 
-			.site-footer__cta {
+			.site-footer__inner {
 				display: flex;
 				flex-wrap: wrap;
-				align-items: baseline;
+				align-items: flex-end;
 				justify-content: space-between;
-				gap: var(--spacing-md) var(--spacing-xl);
-				padding-block: var(--spacing-xl) clamp(3rem, 1.5rem + 4vw, 6rem);
-				border-block-start: 1px solid var(--color-border);
+				gap: var(--spacing-xl);
+				padding-block: clamp(3rem, 2rem + 3vw, 4.5rem) var(--spacing-2xl);
 			}
 
-			.site-footer__cta-title {
-				font-size: var(--font-size-3xl);
-				font-weight: var(--font-weight-display);
-				line-height: var(--leading-tight);
-				letter-spacing: var(--tracking-display);
-			}
-
-			.site-footer__cta-links {
+			.site-footer__contact {
 				display: flex;
-				flex-wrap: wrap;
-				gap: var(--spacing-sm) var(--spacing-xl);
-			}
-
-			.site-footer__cta-link {
-				font-size: var(--font-size-lg);
-			}
-
-			.site-footer__grid {
-				display: grid;
-				grid-template-columns: repeat(12, minmax(0, 1fr));
-				gap: var(--spacing-2xl) var(--gutter);
-				padding-block: var(--spacing-xl) clamp(3rem, 1.5rem + 4vw, 6rem);
-				border-block-start: 1px solid var(--color-border);
-			}
-
-			.site-footer__tagline {
-				grid-column: 1 / 6;
-				max-width: 32ch;
-				font-size: var(--font-size-md);
-				line-height: var(--leading-snug);
-				color: var(--color-muted);
-			}
-
-			/* Each column is two grid columns wide, packed against the end */
-			.site-footer__cols {
-				grid-column: 7 / -1;
-				display: flex;
-				justify-content: flex-end;
-				gap: var(--spacing-2xl) var(--gutter);
-			}
-
-			.site-footer__col {
-				flex: 0 0 calc((100% - 2 * var(--gutter)) / 3);
+				flex-direction: column;
+				gap: 0.875rem;
 				min-width: 0;
 			}
 
+			.site-footer__email {
+				font-family: var(--font-heading);
+				font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2rem);
+				font-weight: 600;
+				letter-spacing: var(--tracking-tight);
+				color: var(--color-accent);
+				text-decoration: none;
+				overflow-wrap: anywhere;
+			}
+
+			.site-footer__email:is(:hover, :focus-visible) {
+				text-decoration-line: underline;
+				text-underline-offset: 0.2em;
+				text-decoration-thickness: 1px;
+			}
+
 			.site-footer__links {
-				display: grid;
-				gap: var(--spacing-xs);
-				margin-block-start: var(--spacing-md);
+				display: flex;
+				flex-wrap: wrap;
+				gap: var(--spacing-sm) var(--spacing-lg);
 				list-style: none;
 			}
 
 			.site-footer__links a {
 				display: inline-block;
-				padding-block: 0.125rem;
+				padding-block: 0.5rem;
 				font-size: 0.9375rem;
 				color: var(--color-text);
 				text-decoration: none;
-				text-decoration-thickness: 1px;
 				text-underline-offset: 0.3em;
-				overflow-wrap: anywhere;
 			}
 
 			.site-footer__links a:is(:hover, :focus-visible) {
 				text-decoration-line: underline;
 			}
 
-			.theme-switcher {
-				display: flex;
-				flex-wrap: wrap;
-				gap: var(--spacing-xs) var(--spacing-md);
-				margin-block-start: var(--spacing-md);
-			}
-
-			.theme-btn {
-				min-height: 1.75rem;
-				border: 0;
-				background: none;
-				font-family: var(--font-label);
-				font-size: var(--font-size-label);
-				letter-spacing: var(--tracking-label);
-				text-transform: uppercase;
-				color: var(--color-muted);
-				text-decoration-thickness: 1px;
-				text-underline-offset: 0.4em;
-				cursor: pointer;
-				transition: color var(--transition-fast);
-			}
-
-			.theme-btn:is(:hover, :focus-visible) {
-				color: var(--color-text);
-			}
-
-			.theme-btn.active {
-				color: var(--color-text);
-				text-decoration-line: underline;
-			}
-
-			/*
-			 * Sized from the title's letter count to fill the frame. At this
-			 * line height the text's hit area reaches up over the links above.
-			 */
-			.site-footer__wordmark {
-				container-type: inline-size;
-				pointer-events: none;
-			}
-
-			/* The negative margin lines the first letter's stem up with the frame edge */
-			.site-footer__wordmark span {
-				display: block;
-				margin-inline-start: -0.04em;
-				padding-block-end: calc(0.2em + var(--spacing-sm));
-				font-family: var(--font-heading);
-				font-size: calc(100cqi / (max(var(--chars), 5) * var(--wordmark-fit)));
-				font-weight: var(--font-weight-wordmark);
-				line-height: 0.8;
-				letter-spacing: -0.045em;
-				white-space: nowrap;
-				color: var(--color-text);
-			}
-
 			.site-footer__bottom {
-				display: flex;
-				flex-wrap: wrap;
-				align-items: baseline;
-				justify-content: space-between;
-				gap: var(--spacing-xs) var(--spacing-xl);
 				padding-block: var(--spacing-md) var(--spacing-xl);
 				border-block-start: 1px solid var(--color-border);
+				color: var(--color-subtle);
 			}
 
-			.site-footer__bottom a {
-				display: inline-block;
-				padding-block: 0.25rem;
-				color: var(--color-text);
-				text-decoration-color: var(--color-border-strong);
-			}
-
-			.site-footer__bottom a:is(:hover, :focus-visible) {
-				text-decoration-color: currentColor;
+			/* The last primary link is Contact, set in the accent */
+			.site-nav li:last-child a:not(.site-nav__admin) {
+				color: var(--color-accent);
 			}
 
 			@media (forced-colors: active) {
-				.site-nav a[aria-current="page"],
-				.theme-btn.active {
+				.site-nav a[aria-current="page"] {
 					text-decoration-thickness: 2px;
 				}
 			}
 
-			@media (max-width: 1023px) {
-				.site-footer__grid {
-					grid-template-columns: repeat(2, minmax(0, 1fr));
-				}
-
-				.site-footer__tagline,
-				.site-footer__cols {
-					grid-column: 1 / -1;
-				}
-
-				.site-footer__cols {
-					display: grid;
-					grid-template-columns: subgrid;
-				}
-
-				.site-footer__col:nth-child(3) {
-					grid-column: 1 / -1;
-				}
-			}
-
-			@media (max-width: 359px) {
-				.site-footer__grid {
-					grid-template-columns: minmax(0, 1fr);
-				}
-			}
 		</style>
 	</body>
 </html>

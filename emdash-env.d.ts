@@ -13,6 +13,15 @@ export interface Project {
   featured_image: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
   video?: { id: string; url?: string; src?: string; filename?: string; mimeType?: string; size?: number; provider?: string; meta?: Record<string, unknown> } | null;
   summary?: string;
+  preview_video?: { id: string; url?: string; src?: string; filename?: string; mimeType?: string; size?: number; provider?: string; meta?: Record<string, unknown> } | null;
+  highlights?: string | null;
+  kicker?: string | null;
+  hero_text?: string | null;
+  role?: string | null;
+  tools?: string | null;
+  team?: string | null;
+  credits?: string | null;
+  breakdown?: { label?: string | null; heading?: string | null; text?: string | null; video_1?: string | null; poster_1?: { id: string; src?: string; alt?: string; width?: number; height?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } | null; caption_1?: string | null; video_2?: string | null; poster_2?: { id: string; src?: string; alt?: string; width?: number; height?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } | null; caption_2?: string | null }[] | null;
   client?: string;
   year?: string;
   url?: string;

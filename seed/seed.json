@@ -246,6 +246,12 @@
 					"description": "Plays in place of the cover image on the project page; the cover image is its poster."
 				},
 				{
+					"slug": "preview_video",
+					"label": "Card clip",
+					"type": "file",
+					"description": "A short looping clip for the home page card. Without one, the card plays the Video."
+				},
+				{
 					"slug": "summary",
 					"label": "Summary",
 					"type": "text",
@@ -253,6 +259,24 @@
 					"validation": {
 						"maxLength": 200
 					}
+				},
+				{
+					"slug": "highlights",
+					"label": "Card line",
+					"type": "string",
+					"description": "The short line under the title on the home page, such as Rig · Animation · UE5."
+				},
+				{
+					"slug": "kicker",
+					"label": "Home hero label",
+					"type": "string",
+					"description": "The small line above the title when this project leads the home page."
+				},
+				{
+					"slug": "hero_text",
+					"label": "Home hero text",
+					"type": "text",
+					"description": "The sentence under the title when this project leads the home page. Without it, the Summary shows."
 				},
 				{
 					"slug": "client",
@@ -290,6 +314,77 @@
 					}
 				},
 				{
+					"slug": "role",
+					"label": "My role",
+					"type": "text"
+				},
+				{
+					"slug": "tools",
+					"label": "Tools",
+					"type": "string"
+				},
+				{
+					"slug": "team",
+					"label": "Team",
+					"type": "text"
+				},
+				{
+					"slug": "breakdown",
+					"label": "Breakdown",
+					"type": "repeater",
+					"description": "Numbered sections on the project page, each with text and up to two clips. A video link plays with its poster image; a poster alone shows as a still.",
+					"validation": {
+						"maxItems": 12,
+						"subFields": [
+							{
+								"slug": "label",
+								"label": "Label (after the number)",
+								"type": "string"
+							},
+							{
+								"slug": "heading",
+								"label": "Heading",
+								"type": "string"
+							},
+							{
+								"slug": "text",
+								"label": "Text",
+								"type": "text"
+							},
+							{
+								"slug": "video_1",
+								"label": "Clip 1 video link (.mp4)",
+								"type": "url"
+							},
+							{
+								"slug": "poster_1",
+								"label": "Clip 1 poster",
+								"type": "image"
+							},
+							{
+								"slug": "caption_1",
+								"label": "Clip 1 caption",
+								"type": "string"
+							},
+							{
+								"slug": "video_2",
+								"label": "Clip 2 video link (.mp4)",
+								"type": "url"
+							},
+							{
+								"slug": "poster_2",
+								"label": "Clip 2 poster",
+								"type": "image"
+							},
+							{
+								"slug": "caption_2",
+								"label": "Clip 2 caption",
+								"type": "string"
+							}
+						]
+					}
+				},
+				{
 					"slug": "content",
 					"label": "Content",
 					"type": "portableText",
@@ -320,6 +415,12 @@
 							}
 						]
 					}
+				},
+				{
+					"slug": "credits",
+					"label": "Team credits",
+					"type": "text",
+					"description": "One person per line, listed at the bottom of the project page."
 				}
 			]
 		},
@@ -412,18 +513,23 @@
 			"items": [
 				{
 					"type": "custom",
-					"label": "Work",
-					"url": "/work"
+					"label": "Current work",
+					"url": "/#current"
+				},
+				{
+					"type": "custom",
+					"label": "Older work",
+					"url": "/#older"
 				},
 				{
 					"type": "custom",
 					"label": "About",
-					"url": "/about"
+					"url": "/#about"
 				},
 				{
 					"type": "custom",
 					"label": "Contact",
-					"url": "/contact"
+					"url": "#contact"
 				}
 			]
 		},
@@ -452,8 +558,8 @@
 							"_type": "portfolio_statement",
 							"_version": 1,
 							"_key": "statement",
-							"label": "Work 2023–2026",
-							"text": "3D animation and technical art.\nCreatures, robots and the rigs that move them."
+							"label": "Visualization student at Texas A&M.",
+							"text": "3D animator and technical artist."
 						},
 						{
 							"_type": "portfolio_selected_work",
@@ -482,18 +588,6 @@
 								}
 							],
 							"_key": "a1"
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "I work mostly in Blender, and I enjoy the technical side of animation as much as the animation itself: building rigs and deformation setups that make a creature or a machine move the way it should.",
-									"_key": "a2-s"
-								}
-							],
-							"_key": "a2"
 						},
 						{
 							"_type": "block",
@@ -639,7 +733,8 @@
 						}
 					},
 					"client": "High school project",
-					"section": "Older work"
+					"section": "Older work",
+					"highlights": "2D, Photoshop and Animate"
 				},
 				"taxonomies": {
 					"tag": [
@@ -655,7 +750,6 @@
 				"data": {
 					"title": "Spiderbot",
 					"year": "2023",
-					"summary": "A spider-legged robot modelled, rigged and animated in Blender.",
 					"featured_image": {
 						"$media": {
 							"url": "https://cdnb.artstation.com/p/assets/covers/images/060/797/815/large/mattan-paluy-mattan-paluy-0240.jpg",
@@ -678,7 +772,8 @@
 							"caption": "Rig"
 						}
 					],
-					"section": "Current work"
+					"section": "Current work",
+					"highlights": "Multi-leg locomotion · Model, rig, animation"
 				},
 				"taxonomies": {
 					"tag": [
@@ -845,7 +940,8 @@
 							"caption": "Wildlife in Japan, photography, 2024"
 						}
 					],
-					"section": "Older work"
+					"section": "Older work",
+					"highlights": "Accepted transfer portfolio"
 				},
 				"taxonomies": {
 					"tag": [
@@ -900,7 +996,8 @@
 							"_key": "f2"
 						}
 					],
-					"section": "Current work"
+					"section": "Current work",
+					"highlights": "Creature rig · Path-driven swim · Photoscan"
 				},
 				"taxonomies": {
 					"tag": [
@@ -917,7 +1014,6 @@
 				"data": {
 					"title": "Wind bot",
 					"year": "2026",
-					"summary": "A small robot animated in Blender, with a look at its rig and how it was built.",
 					"featured_image": {
 						"$media": {
 							"url": "https://cdnb.artstation.com/p/assets/video_clips/images/104/695/057/large/mattan-paluy-b5da7ec823d7ce1d0ed4391e1cf43acd.jpg",
@@ -951,7 +1047,8 @@
 							"video_url": "https://cdn.artstation.com/p/video_sources/003/609/154/728c2fd2397e59db23f00ce2020b6c70-0001-0558.mp4"
 						}
 					],
-					"section": "Current work"
+					"section": "Current work",
+					"highlights": "Character animation · Rig · Blender"
 				},
 				"taxonomies": {
 					"tag": [

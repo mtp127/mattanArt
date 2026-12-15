@@ -10,6 +10,7 @@ import type { PageLayoutBlock } from "../../emdash-env";
 import Base from "../layouts/Base.astro";
 import EditorNote from "../components/EditorNote.astro";
 import PageBlocks from "../components/PageBlocks.astro";
+import Hero from "../components/Hero.astro";
 import { layoutDescription, startsWithHeading } from "../utils/page";
 import { getSelectedWork } from "../utils/selected-work";
 
@@ -121,6 +122,7 @@ const showContent = Boolean(
 	}
 	{/* The statement and contact blocks render the h1 when they come first */}
 	{!startsWithHeading(layout) && <h1 class="sr-only">{siteTitle}</h1>}
+	<Hero />
 	<div class="home-layout" {...home?.edit.layout}>
 		<PageBlocks value={layout} />
 	</div>
@@ -136,7 +138,7 @@ const showContent = Boolean(
 <style>
 	/* Blocks don't space themselves, so sections sit the same way in any order */
 	.home-layout > :global(*) {
-		margin-block-start: var(--section-gap);
+		margin-block-start: clamp(3.5rem, 2.5rem + 3vw, 5.5rem);
 	}
 
 	.home-body {
@@ -145,10 +147,6 @@ const showContent = Boolean(
 	}
 
 	.home-layout > :global(:first-child) {
-		margin-block-start: clamp(
-			var(--spacing-2xl),
-			1rem + 6vw,
-			var(--spacing-5xl)
-		);
+		margin-block-start: clamp(3.5rem, 2.5rem + 3vw, 5.5rem);
 	}
 </style>

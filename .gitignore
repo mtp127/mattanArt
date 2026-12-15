@@ -30,3 +30,6 @@ npm-debug.log*
 
 # local helper archives
 .claude-src.tgz
+
+# media staged for scripts/redesign-content.mjs
+.media-import/

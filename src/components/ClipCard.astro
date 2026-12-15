@@ -1,0 +1,140 @@
+---
+import type { EditProxy, MediaValue } from "emdash";
+import { Image } from "emdash/ui";
+
+interface Props {
+	title: string;
+	href: string;
+	image?: MediaValue | null;
+	/** A looping clip that plays in place of the image, muted */
+	clip?: string;
+	poster?: string;
+	year?: string;
+	/** The short line under the title */
+	line?: string;
+	size?: "large" | "small";
+	priority?: boolean;
+	edit?: EditProxy;
+}
+
+const {
+	title,
+	href,
+	image,
+	clip,
+	poster,
+	year,
+	line,
+	size = "large",
+	priority = false,
+	edit,
+} = Astro.props;
+
+const sizes =
+	size === "large"
+		? "(min-width: 1440px) 680px, (min-width: 960px) 50vw, 100vw"
+		: "(min-width: 1440px) 440px, (min-width: 700px) 33vw, 100vw";
+---
+
+<a href={href} class:list={["clip-card", `clip-card--${size}`]}>
+	<div class="clip-card__media media" {...edit?.featured_image}>
+		{
+			clip ? (
+				<video
+					src={clip}
+					poster={poster}
+					autoplay
+					muted
+					loop
+					playsinline
+					preload="metadata"
+					aria-hidden="true"
+					data-loop
+				/>
+			) : (
+				image && <Image image={image} alt="" sizes={sizes} priority={priority} />
+			)
+		}
+	</div>
+	<div class="clip-card__head">
+		<h3 class="clip-card__title"><span {...edit?.title}>{title || "Untitled"}</span></h3>
+		{size === "large" && year && <span class="clip-card__year">{year}</span>}
+	</div>
+	{
+		(line || (size === "small" && year)) && (
+			<p class="clip-card__line">
+				{size === "small" && year ? (line ? `${year} · ${line}` : year) : line}
+			</p>
+		)
+	}
+</a>
+
+<style>
+	.clip-card {
+		display: flex;
+		flex-direction: column;
+		gap: 0.875rem;
+		min-width: 0;
+		color: var(--color-text);
+		text-decoration: none;
+	}
+
+	.clip-card--small {
+		gap: 0.75rem;
+	}
+
+	.clip-card__media {
+		aspect-ratio: 16 / 9;
+	}
+
+	.clip-card--small .clip-card__media {
+		aspect-ratio: 4 / 3;
+	}
+
+	.clip-card__head {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: var(--spacing-md);
+	}
+
+	.clip-card__title {
+		font-family: var(--font-heading);
+		font-size: 1.375rem;
+		font-weight: 600;
+		letter-spacing: var(--tracking-tight);
+		line-height: var(--leading-snug);
+		overflow-wrap: anywhere;
+		text-decoration-line: underline;
+		text-decoration-thickness: 1px;
+		text-decoration-color: transparent;
+		text-underline-offset: 0.2em;
+		transition: text-decoration-color var(--transition-fast);
+	}
+
+	.clip-card--small .clip-card__title {
+		font-size: 1.125rem;
+	}
+
+	.clip-card:is(:hover, :focus-visible) .clip-card__title {
+		text-decoration-color: currentColor;
+	}
+
+	.clip-card__year {
+		flex: none;
+		font-family: var(--font-label);
+		font-size: 0.8125rem;
+		font-variant-numeric: tabular-nums;
+		color: var(--color-subtle);
+	}
+
+	.clip-card__line {
+		font-size: 0.9375rem;
+		line-height: var(--leading-normal);
+		color: var(--color-muted);
+	}
+
+	.clip-card--small .clip-card__line {
+		font-size: 0.875rem;
+	}
+</style>

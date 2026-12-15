@@ -1,6 +1,7 @@
 ---
 import type { BlockComponentProps } from "emdash/ui";
 import type { PageLayoutBlock } from "../../../emdash-env";
+import { TOOLS } from "../../site";
 
 type StatementBlock = Extract<PageLayoutBlock, { _type: "portfolio_statement" }>;
 type Props = BlockComponentProps<StatementBlock>;
@@ -10,50 +11,48 @@ const label = value.label?.trim();
 const Heading = index === 0 ? "h1" : "h2";
 ---
 
-<section class="intro frame">
-	{label && <p class="label intro__label">{label}</p>}
+<section class="intro frame" id="about">
 	<Heading class="intro__statement">{value.text.trim()}</Heading>
+	<div class="intro__aside">
+		{label && <p>{label}</p>}
+		{TOOLS.length > 0 && <p class="intro__tools">{TOOLS.join(" · ")}</p>}
+	</div>
 </section>
 
 <style>
 	.intro {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		row-gap: var(--spacing-lg);
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		gap: 2rem 5rem;
+		scroll-margin-block-start: var(--spacing-xl);
 	}
 
-	/* The h1 type settings, so an h2 statement looks the same */
 	.intro__statement {
-		max-width: 22ch;
-		font-size: var(--font-size-display);
-		font-weight: var(--font-weight-display);
-		line-height: var(--leading-tight);
-		letter-spacing: var(--tracking-display);
+		flex: 2 1 35rem;
+		font-family: var(--font-heading);
+		font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.25rem);
+		font-weight: 500;
+		line-height: 1.2;
+		letter-spacing: -0.015em;
 		white-space: pre-line;
 		overflow-wrap: anywhere;
 	}
 
-	@media (min-width: 768px) {
-		.intro {
-			grid-template-columns: repeat(12, minmax(0, 1fr));
-			column-gap: var(--gutter);
-			align-items: baseline;
-		}
+	.intro__aside {
+		flex: 1 1 17.5rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		padding-block-start: 0.5rem;
+		font-size: 0.9375rem;
+		line-height: 1.55;
+		color: var(--color-muted);
+	}
 
-		/*
-		 * The label shares the first baseline of the large text beside it;
-		 * lifting it by the difference in cap heights lines up their tops.
-		 */
-		.intro__label {
-			grid-column: 1 / span 3;
-			position: relative;
-			inset-block-start: calc(
-				(var(--font-size-label) - var(--font-size-display)) * 0.7
-			);
-		}
-
-		.intro__statement {
-			grid-column: 4 / -1;
-		}
+	.intro__tools {
+		font-family: var(--font-label);
+		font-size: 0.8125rem;
+		color: var(--color-subtle);
 	}
 </style>

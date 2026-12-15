@@ -1,0 +1,166 @@
+---
+import { absoluteImageUrl, fileUrl } from "../utils/media";
+import { getSelectedWork, splitBySection } from "../utils/selected-work";
+
+// The Current work project with a Home hero label leads the home page;
+// without one, the newest Current work project with a video does.
+const { entries } = await getSelectedWork();
+const { current } = splitBySection(entries);
+const getPublicMediaUrl = Astro.locals.emdash?.getPublicMediaUrl;
+const lead =
+	current.find((project) => project.data.kicker?.trim() && project.data.video) ??
+	current.find((project) => project.data.video);
+const video = lead ? fileUrl(lead.data.video, getPublicMediaUrl) : undefined;
+const poster = lead?.data.featured_image
+	? absoluteImageUrl(lead.data.featured_image, Astro.url.origin)
+	: undefined;
+const kicker = lead?.data.kicker?.trim();
+const text = (lead?.data.hero_text ?? lead?.data.summary)?.trim();
+---
+
+{
+	lead && video && (
+		<section class="hero frame" id="top" aria-labelledby="hero-title">
+			<div class="hero__stage">
+				<video
+					src={video}
+					poster={poster}
+					autoplay
+					muted
+					loop
+					playsinline
+					preload="auto"
+					aria-hidden="true"
+					data-loop
+				/>
+				<div class="hero__overlay">
+					<div class="hero__text">
+						{kicker && <p class="hero__kicker">{kicker}</p>}
+						<h2 class="hero__title" id="hero-title" {...lead.edit.title}>
+							{lead.data.title}
+						</h2>
+						{text && <p class="hero__blurb">{text}</p>}
+					</div>
+					<a href={`/work/${lead.id}`} class="hero__cta">
+						See the breakdown
+						<svg
+							width="16"
+							height="16"
+							viewBox="0 0 16 16"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.6"
+							aria-hidden="true"
+						>
+							<path d="M3 8h10M9 4l4 4-4 4" />
+						</svg>
+					</a>
+				</div>
+			</div>
+		</section>
+	)
+}
+
+<style>
+	.hero__stage {
+		position: relative;
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		max-height: 720px;
+		border-radius: var(--radius);
+		overflow: hidden;
+		background: #000;
+	}
+
+	.hero__stage video {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.hero__overlay {
+		position: absolute;
+		inset: auto 0 0 0;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: var(--spacing-lg);
+		padding: 7.5rem clamp(1.25rem, 3vw, 2.5rem) clamp(1.25rem, 2.5vw, 2.25rem);
+		background: linear-gradient(to top, rgb(10 9 12 / 0.92), rgb(10 9 12 / 0));
+	}
+
+	.hero__text {
+		display: flex;
+		flex-direction: column;
+		gap: 0.625rem;
+		max-width: 40rem;
+	}
+
+	.hero__kicker {
+		font-family: var(--font-label);
+		font-size: 0.8125rem;
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		color: var(--color-accent);
+	}
+
+	.hero__title {
+		font-family: var(--font-heading);
+		font-size: clamp(2.25rem, 1.4rem + 3vw, 3.5rem);
+		font-weight: 600;
+		line-height: 1.02;
+		letter-spacing: -0.02em;
+	}
+
+	.hero__blurb {
+		font-size: 1.0625rem;
+		line-height: var(--leading-normal);
+		color: var(--color-text-secondary);
+	}
+
+	.hero__cta {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.625rem;
+		min-height: 3rem;
+		padding-inline: 1.375rem;
+		border-radius: var(--radius-full);
+		background: var(--color-accent);
+		color: var(--color-on-accent);
+		font-size: 0.9375rem;
+		font-weight: 500;
+		text-decoration: none;
+		transition: background-color var(--transition-fast);
+	}
+
+	.hero__cta:is(:hover, :focus-visible) {
+		background: #cbbaec;
+	}
+
+	/* On phones the text sits under the video, not over it */
+	@media (max-width: 699px) {
+		.hero__stage {
+			aspect-ratio: auto;
+			max-height: none;
+			display: flex;
+			flex-direction: column;
+			background: none;
+		}
+
+		.hero__stage video {
+			position: relative;
+			aspect-ratio: 16 / 9;
+			height: auto;
+			border-radius: var(--radius);
+		}
+
+		.hero__overlay {
+			position: static;
+			padding: var(--spacing-lg) 0 0;
+			background: none;
+		}
+	}
+</style>

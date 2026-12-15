@@ -1,32 +1,54 @@
 /*
-  theme.css -- your theme overrides. This is the file to edit to
-  retheme the site.
+  theme.css -- the site's look: a dark charcoal ground with one muted
+  violet accent, Space Grotesk headings, Inter body text and JetBrains
+  Mono labels. These unlayered values beat the defaults in tokens.css.
 
-  Every design token lives in src/styles/tokens.css (colors, type
-  scale, spacing, layout) with its default value. Override any of them
-  here: declarations in this file are unlayered, so they always beat
-  the @layer base defaults in tokens.css.
-
-  Colors are defined with light-dark(). Overriding with a plain color
-  changes light and dark mode at once; use light-dark(<light>, <dark>)
-  to set different values per mode.
-
-  Two webfonts are loaded in astro.config.mjs: Host Grotesk on
-  --font-sans for headings and body text, and Fragment Mono on
-  --font-mono for labels. Swap a loaded font there. To give one role a
-  different face, or to use a system font, override --font-heading,
-  --font-body or --font-label here.
-
-  Example:
-
-  :root {
-    --color-brand: light-dark(#1d4ed8, #93c5fd);
-    --color-on-brand: light-dark(#ffffff, #0e0e0d);
-    --font-heading: "Iowan Old Style", Georgia, serif;
-    --font-weight-display: 400;
-    --frame-width: 1440px;
-  }
+  The site is dark only, so every color is a plain value rather than
+  light-dark().
 */
 
-:root {
+:root,
+:root.light,
+:root.dark {
+	color-scheme: dark;
+
+	--color-bg: #111014;
+	--color-surface: #18161c;
+	--color-fill: #1e1b23; /* image and video placeholders */
+	--color-text: #edebf0;
+	--color-text-secondary: #cfcbd6;
+	--color-muted: #a9a4b3; /* labels and meta; 7:1 on the ground */
+	--color-subtle: #8e889a; /* small mono notes; 5.3:1 on the ground */
+	--color-border: #2a2730;
+	--color-border-strong: #45404e;
+	--color-accent: #b9a3e3;
+	--color-on-accent: #15121a;
+	--color-brand: var(--color-accent);
+	--color-on-brand: var(--color-on-accent);
+	--color-image-outline: rgb(255 255 255 / 0.06);
+
+	--font-heading: var(--font-display, var(--font-sans, system-ui, sans-serif));
+	--font-body: var(--font-sans, system-ui, sans-serif);
+	--font-label: var(--font-mono, ui-monospace, monospace);
+	--font-weight-heading: 600;
+	--font-weight-display: 600;
+	--font-weight-wordmark: 600;
+
+	--tracking-display: -0.025em;
+	--tracking-tight: -0.015em;
+	--tracking-label: 0.08em;
+	--font-size-title: clamp(2.75rem, 1.4rem + 4.6vw, 4.5rem);
+
+	--frame-width: 1440px;
+	--radius: 6px;
+}
+
+body {
+	background: var(--color-bg);
+	color: var(--color-text);
+}
+
+/* Rounded media frames throughout */
+.media {
+	border-radius: var(--radius);
 }
