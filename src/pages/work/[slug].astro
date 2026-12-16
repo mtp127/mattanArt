@@ -391,16 +391,6 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 	// Videos with a sound track wait paused, so pressing play plays them with sound.
 	// Silent clips loop on mute, only while on screen and not for reduced motion.
 	const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-	const observer =
-		"IntersectionObserver" in window
-			? new IntersectionObserver((entries) => {
-					for (const entry of entries) {
-						const clip = entry.target as HTMLVideoElement;
-						if (entry.isIntersecting) void clip.play().catch(() => {});
-						else clip.pause();
-					}
-				})
-			: null;
 
 	const ascii = (s: string) => Array.from(s, (c) => c.charCodeAt(0));
 	const MOOV = ascii("moov");
@@ -442,22 +432,80 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 		}
 	}
 
-	for (const video of document.querySelectorAll<HTMLVideoElement>("video[data-auto]")) {
-		const src = video.currentSrc || video.src;
-		if (!src) continue;
-		void hasSound(src).then((sound) => {
-			if (sound) {
+	// Silent clips that sit side by side play as one group: they start together and,
+	// once every clip in the group has finished, restart together, so they stay in sync.
+	type Group = { clips: HTMLVideoElement[]; visible: boolean };
+	const groups = new Map<Element, Group>();
+	const groupOf = new Map<Element, Group>();
+
+	const ready = (v: HTMLVideoElement) =>
+		v.readyState >= 3
+			? Promise.resolve()
+			: new Promise<void>((done) => v.addEventListener("canplay", () => done(), { once: true }));
+
+	function restart(group: Group) {
+		if (!group.visible) return;
+		for (const v of group.clips) v.currentTime = 0;
+		for (const v of group.clips) void v.play().catch(() => {});
+	}
+
+	function addToGroup(video: HTMLVideoElement) {
+		const key = video.closest(".case-section__clips") ?? video;
+		let group = groups.get(key);
+		if (!group) {
+			group = { clips: [], visible: false };
+			groups.set(key, group);
+			groupOf.set(key, group);
+		}
+		group.clips.push(video);
+		const g = group;
+		video.addEventListener("ended", () => {
+			if (g.clips.every((v) => v.ended)) restart(g);
+		});
+	}
+
+	const groupObserver =
+		"IntersectionObserver" in window
+			? new IntersectionObserver((entries) => {
+					for (const entry of entries) {
+						const group = groupOf.get(entry.target);
+						if (!group) continue;
+						group.visible = entry.isIntersecting;
+						if (!group.visible) {
+							for (const v of group.clips) v.pause();
+						} else if (group.clips.every((v) => v.ended || v.currentTime === 0)) {
+							void Promise.all(group.clips.map(ready)).then(() => restart(group));
+						} else {
+							for (const v of group.clips) if (!v.ended) void v.play().catch(() => {});
+						}
+					}
+				})
+			: null;
+
+	const videos = Array.from(document.querySelectorAll<HTMLVideoElement>("video[data-auto]"));
+	void Promise.all(
+		videos.map(async (video) => {
+			const src = video.currentSrc || video.src;
+			if (!src) return;
+			if (await hasSound(src)) {
 				video.muted = false;
 				video.controls = true;
 				return;
 			}
 			video.muted = true;
-			video.loop = true;
-			if (reduceMotion) return;
-			if (observer) observer.observe(video);
-			else void video.play().catch(() => {});
-		});
-	}
+			video.loop = false;
+			addToGroup(video);
+		}),
+	).then(() => {
+		if (reduceMotion) return;
+		for (const [key, group] of groups) {
+			if (groupObserver) groupObserver.observe(key);
+			else {
+				group.visible = true;
+				void Promise.all(group.clips.map(ready)).then(() => restart(group));
+			}
+		}
+	});
 </script>
 
 <style>
