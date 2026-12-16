@@ -452,6 +452,26 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 		}
 	}
 
+	// The browser decides first, once it has read the file's header: Firefox (and Zen)
+	// report mozHasAudio, Safari lists audioTracks. Other browsers fall back to
+	// reading the header bytes ourselves.
+	type AudioAware = HTMLVideoElement & { mozHasAudio?: boolean; audioTracks?: { length: number } };
+	async function videoHasSound(video: HTMLVideoElement, src: string): Promise<boolean> {
+		if (video.readyState < 1) {
+			await new Promise<void>((done) => {
+				video.addEventListener("loadedmetadata", () => done(), { once: true });
+				video.addEventListener("error", () => done(), { once: true });
+				setTimeout(done, 8000);
+			});
+		}
+		const v = video as AudioAware;
+		if (video.readyState >= 1) {
+			if ("mozHasAudio" in v && typeof v.mozHasAudio === "boolean") return v.mozHasAudio;
+			if (v.audioTracks) return v.audioTracks.length > 0;
+		}
+		return hasSound(src);
+	}
+
 	// Silent clips that sit side by side play as one group: they start together and,
 	// once every clip in the group has finished, restart together, so they stay in sync.
 	// Every clip has controls. Clips in one group share them: play, pause and scrubbing
@@ -657,7 +677,7 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 			// Side-by-side clips always play together, muted (the visitor can unmute);
 			// a clip with an audio track there would otherwise wait alone for a click
 			const sideBySide = (video.closest(".case-section__clips")?.querySelectorAll("video[data-auto]").length ?? 0) > 1;
-			if (!sideBySide && (await hasSound(src))) {
+			if (!sideBySide && (await videoHasSound(video, src))) {
 				video.muted = false;
 				return;
 			}
