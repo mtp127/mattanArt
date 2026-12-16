@@ -453,6 +453,14 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 		setTimeout(() => group.busy--, 250);
 	}
 
+	// Seeks this script makes, by clip, so the seek events they cause are not taken for
+	// the visitor's. Tracked per clip: a drag on one clip's scrub bar keeps syncing the others.
+	const scriptSeeks = new WeakMap<HTMLVideoElement, number>();
+	function seekTo(v: HTMLVideoElement, time: number) {
+		scriptSeeks.set(v, time);
+		v.currentTime = time;
+	}
+
 	const atEnd = (v: HTMLVideoElement) => v.ended || (v.duration > 0 && v.currentTime >= v.duration - 0.05);
 
 	function playAll(group: Group) {
@@ -470,7 +478,7 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 	function restart(group: Group) {
 		if (!group.visible || group.userPaused) return;
 		quietly(group, () => {
-			for (const v of group.clips) v.currentTime = 0;
+			for (const v of group.clips) seekTo(v, 0);
 			for (const v of group.clips) void v.play().catch(() => {});
 		});
 	}
@@ -502,21 +510,21 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 			pauseAll(g);
 		});
 		video.addEventListener("seeked", () => {
-			if (g.busy) return;
-			quietly(g, () => {
-				for (const v of others()) v.currentTime = Math.min(video.currentTime, v.duration || 0);
-			});
+			const wanted = scriptSeeks.get(video);
+			if (wanted !== undefined) {
+				scriptSeeks.delete(video);
+				if (Math.abs(video.currentTime - wanted) < 0.05) return;
+			}
+			for (const v of others()) seekTo(v, Math.min(video.currentTime, v.duration || 0));
 		});
 		// The first clip leads; if another falls behind (for example while it buffers), catch it up
 		if (g.clips.length === 1) {
 			video.addEventListener("timeupdate", () => {
-				if (g.busy || video.paused) return;
+				if (g.busy || video.paused || video.seeking) return;
 				for (const v of others()) {
 					if (atEnd(v) || v.seeking || video.currentTime >= v.duration) continue;
 					if (Math.abs(v.currentTime - video.currentTime) > 0.1) {
-						quietly(g, () => {
-							v.currentTime = video.currentTime;
-						});
+						seekTo(v, video.currentTime);
 					}
 				}
 			});
