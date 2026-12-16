@@ -305,6 +305,7 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 														disableremoteplayback
 														src={c.video}
 														poster={c.poster}
+														controls
 														playsinline
 														preload="metadata"
 														data-auto
@@ -434,7 +435,9 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 
 	// Silent clips that sit side by side play as one group: they start together and,
 	// once every clip in the group has finished, restart together, so they stay in sync.
-	type Group = { clips: HTMLVideoElement[]; visible: boolean };
+	// Every clip has controls. Clips in one group share them: play, pause and scrubbing
+	// one clip does the same to the others. A clip the visitor paused stays paused.
+	type Group = { clips: HTMLVideoElement[]; visible: boolean; userPaused: boolean; busy: number };
 	const groups = new Map<Element, Group>();
 	const groupOf = new Map<Element, Group>();
 
@@ -443,32 +446,78 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 			? Promise.resolve()
 			: new Promise<void>((done) => v.addEventListener("canplay", () => done(), { once: true }));
 
+	// Run a change made by this script without treating its events as the visitor's
+	function quietly(group: Group, change: () => void) {
+		group.busy++;
+		change();
+		setTimeout(() => group.busy--, 250);
+	}
+
+	const atEnd = (v: HTMLVideoElement) => v.ended || (v.duration > 0 && v.currentTime >= v.duration - 0.05);
+
+	function playAll(group: Group) {
+		quietly(group, () => {
+			for (const v of group.clips) if (!atEnd(v)) void v.play().catch(() => {});
+		});
+	}
+
+	function pauseAll(group: Group) {
+		quietly(group, () => {
+			for (const v of group.clips) v.pause();
+		});
+	}
+
 	function restart(group: Group) {
-		if (!group.visible) return;
-		for (const v of group.clips) v.currentTime = 0;
-		for (const v of group.clips) void v.play().catch(() => {});
+		if (!group.visible || group.userPaused) return;
+		quietly(group, () => {
+			for (const v of group.clips) v.currentTime = 0;
+			for (const v of group.clips) void v.play().catch(() => {});
+		});
 	}
 
 	function addToGroup(video: HTMLVideoElement) {
 		const key = video.closest(".case-section__clips") ?? video;
 		let group = groups.get(key);
 		if (!group) {
-			group = { clips: [], visible: false };
+			group = { clips: [], visible: false, userPaused: false, busy: 0 };
 			groups.set(key, group);
 			groupOf.set(key, group);
 		}
 		group.clips.push(video);
 		const g = group;
+		const others = () => g.clips.filter((v) => v !== video);
+
 		video.addEventListener("ended", () => {
-			if (g.clips.every((v) => v.ended)) restart(g);
+			if (g.clips.every(atEnd)) restart(g);
+		});
+		video.addEventListener("play", () => {
+			if (g.busy) return;
+			g.userPaused = false;
+			if (g.clips.every(atEnd)) restart(g);
+			else playAll(g);
+		});
+		video.addEventListener("pause", () => {
+			if (g.busy || atEnd(video)) return;
+			g.userPaused = true;
+			pauseAll(g);
+		});
+		video.addEventListener("seeked", () => {
+			if (g.busy) return;
+			quietly(g, () => {
+				for (const v of others()) v.currentTime = Math.min(video.currentTime, v.duration || 0);
+			});
 		});
 		// The first clip leads; if another falls behind (for example while it buffers), catch it up
 		if (g.clips.length === 1) {
 			video.addEventListener("timeupdate", () => {
-				const lead = g.clips[0];
-				for (const v of g.clips.slice(1)) {
-					if (v.ended || v.seeking || lead.currentTime >= v.duration) continue;
-					if (Math.abs(v.currentTime - lead.currentTime) > 0.1) v.currentTime = lead.currentTime;
+				if (g.busy || video.paused) return;
+				for (const v of others()) {
+					if (atEnd(v) || v.seeking || video.currentTime >= v.duration) continue;
+					if (Math.abs(v.currentTime - video.currentTime) > 0.1) {
+						quietly(g, () => {
+							v.currentTime = video.currentTime;
+						});
+					}
 				}
 			});
 		}
@@ -481,13 +530,11 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 						const group = groupOf.get(entry.target);
 						if (!group) continue;
 						group.visible = entry.isIntersecting;
-						if (!group.visible) {
-							for (const v of group.clips) v.pause();
-						} else if (group.clips.every((v) => v.ended || v.currentTime === 0)) {
+						if (!group.visible) pauseAll(group);
+						else if (group.userPaused) continue;
+						else if (group.clips.every((v) => atEnd(v) || v.currentTime === 0)) {
 							void Promise.all(group.clips.map(ready)).then(() => restart(group));
-						} else {
-							for (const v of group.clips) if (!v.ended) void v.play().catch(() => {});
-						}
+						} else playAll(group);
 					}
 				})
 			: null;
@@ -497,9 +544,9 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 		videos.map(async (video) => {
 			const src = video.currentSrc || video.src;
 			if (!src) return;
+			video.controls = true;
 			if (await hasSound(src)) {
 				video.muted = false;
-				video.controls = true;
 				return;
 			}
 			video.muted = true;
