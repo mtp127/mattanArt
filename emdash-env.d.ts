@@ -21,6 +21,8 @@ export interface Project {
   tools?: string | null;
   team?: string | null;
   credits?: string | null;
+  recognition?: string | null;
+  show_recognition?: boolean | null;
   breakdown?: { label?: string | null; heading?: string | null; text?: string | null; video_1?: string | null; poster_1?: { id: string; src?: string; alt?: string; width?: number; height?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } | null; caption_1?: string | null; video_2?: string | null; poster_2?: { id: string; src?: string; alt?: string; width?: number; height?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } | null; caption_2?: string | null }[] | null;
   client?: string;
   year?: string;

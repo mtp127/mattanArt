@@ -79,6 +79,8 @@ const coverPoster = project.data.featured_image
 const role = project.data.role?.trim();
 const tools = project.data.tools?.trim();
 const team = project.data.team?.trim();
+// Recognition (for example a conference showing) stays hidden until its switch is on
+const recognition = project.data.show_recognition ? project.data.recognition?.trim() : undefined;
 // The context line often names the year already ("…, Fall 2026")
 const showYear = Boolean(year && !(client && client.includes(year)));
 const hasFacts = Boolean(
@@ -190,6 +192,17 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 						</div>
 					</div>
 				)
+			)
+		}
+
+		{
+			recognition && (
+				<div class="frame">
+					<section class="case-recognition" aria-label="Recognition" {...project.edit.recognition}>
+						<p class="case-recognition__label">Recognition</p>
+						<p class="case-recognition__text">{recognition}</p>
+					</section>
+				</div>
 			)
 		}
 
@@ -671,6 +684,32 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 		content: ",";
 		content: "," / "";
 		margin-inline-end: 0.3em;
+	}
+
+	/* Recognition */
+	.case-recognition {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		margin-block-start: 2.5rem;
+		padding: 1.25rem 1.5rem;
+		border-inline-start: 3px solid var(--color-accent);
+		background: var(--color-surface);
+		border-radius: var(--radius);
+	}
+
+	.case-recognition__label {
+		font-family: var(--font-label);
+		font-size: 0.8125rem;
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		color: var(--color-accent);
+	}
+
+	.case-recognition__text {
+		font-size: 1.0625rem;
+		line-height: 1.6;
+		white-space: pre-line;
 	}
 
 	/* Breakdown */
