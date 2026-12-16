@@ -609,7 +609,10 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 			const src = video.currentSrc || video.src;
 			if (!src) return;
 			video.controls = true;
-			if (await hasSound(src)) {
+			// Side-by-side clips always play together, muted (the visitor can unmute);
+			// a clip with an audio track there would otherwise wait alone for a click
+			const sideBySide = (video.closest(".case-section__clips")?.querySelectorAll("video[data-auto]").length ?? 0) > 1;
+			if (!sideBySide && (await hasSound(src))) {
 				video.muted = false;
 				return;
 			}
