@@ -25,7 +25,9 @@ function cardProps(project: (typeof projects)[number]) {
 		title: data.title,
 		href: `/work/${project.id}`,
 		image: data.featured_image,
-		clip: fileUrl(data.preview_video ?? data.video, getPublicMediaUrl),
+		// "Card shows still image" turns the card clip off; otherwise the card clip,
+		// or the main video when there is none
+		clip: data.card_still ? undefined : fileUrl(data.preview_video ?? data.video, getPublicMediaUrl),
 		poster: data.featured_image
 			? absoluteImageUrl(data.featured_image, origin)
 			: undefined,
