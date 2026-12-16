@@ -439,8 +439,13 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 				bytes.set(c, at);
 				at += c.length;
 			}
-			if (!contains(bytes, MOOV)) return true;
-			return contains(bytes, SOUN);
+			if (contains(bytes, MOOV)) return contains(bytes, SOUN);
+			// Some exports keep the header at the end of the file
+			const tail = await fetch(src, { headers: { Range: "bytes=-262144" } });
+			if (tail.status !== 206) return true;
+			const end = new Uint8Array(await tail.arrayBuffer());
+			if (!contains(end, MOOV)) return true;
+			return contains(end, SOUN);
 		} catch {
 			return true;
 		}
@@ -450,98 +455,135 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 	// once every clip in the group has finished, restart together, so they stay in sync.
 	// Every clip has controls. Clips in one group share them: play, pause and scrubbing
 	// one clip does the same to the others. A clip the visitor paused stays paused.
-	type Group = { clips: HTMLVideoElement[]; visible: boolean; userPaused: boolean; busy: number };
+	// Clips of nearly the same length are lined up by their end: a shorter clip
+	// waits on its first frame until the longer one catches up, so the same
+	// animation recorded with a different lead-in plays in step.
+	type Group = {
+		clips: HTMLVideoElement[];
+		offsets: Map<HTMLVideoElement, number>;
+		visible: boolean;
+		userPaused: boolean;
+		playing: boolean;
+	};
 	const groups = new Map<Element, Group>();
 	const groupOf = new Map<Element, Group>();
+	const MAX_LEAD_IN = 1.5; // seconds; bigger differences are different clips, lined up by their start
 
 	const ready = (v: HTMLVideoElement) =>
-		v.readyState >= 3
+		v.readyState >= 1 && v.duration > 0
 			? Promise.resolve()
-			: new Promise<void>((done) => v.addEventListener("canplay", () => done(), { once: true }));
+			: new Promise<void>((done) => v.addEventListener("loadedmetadata", () => done(), { once: true }));
 
-	// Run a change made by this script without treating its events as the visitor's
-	function quietly(group: Group, change: () => void) {
-		group.busy++;
-		change();
-		setTimeout(() => group.busy--, 250);
-	}
-
-	// Seeks this script makes, by clip, so the seek events they cause are not taken for
-	// the visitor's. Tracked per clip: a drag on one clip's scrub bar keeps syncing the others.
 	const scriptSeeks = new WeakMap<HTMLVideoElement, number>();
 	function seekTo(v: HTMLVideoElement, time: number) {
 		scriptSeeks.set(v, time);
 		v.currentTime = time;
 	}
 
-	const atEnd = (v: HTMLVideoElement) => v.ended || (v.duration > 0 && v.currentTime >= v.duration - 0.05);
+	const offsetOf = (g: Group, v: HTMLVideoElement) => g.offsets.get(v) ?? 0;
+	const lengthOf = (g: Group) => Math.max(...g.clips.map((v) => (v.duration || 0) + offsetOf(g, v)));
+	const leadOf = (g: Group) => g.clips.find((v) => offsetOf(g, v) === 0) ?? g.clips[0];
+	const groupTime = (g: Group) => leadOf(g).currentTime;
 
-	function playAll(group: Group) {
-		quietly(group, () => {
-			for (const v of group.clips) if (!atEnd(v)) void v.play().catch(() => {});
-		});
+	function computeOffsets(g: Group) {
+		const longest = Math.max(...g.clips.map((v) => v.duration || 0));
+		for (const v of g.clips) {
+			const gap = longest - (v.duration || 0);
+			g.offsets.set(v, gap > 0 && gap <= MAX_LEAD_IN ? gap : 0);
+		}
 	}
 
-	function pauseAll(group: Group) {
-		quietly(group, () => {
-			for (const v of group.clips) v.pause();
-		});
+	// Put every clip where the group's clock says it should be
+	function align(g: Group, time: number) {
+		for (const v of g.clips) {
+			const t = Math.min(Math.max(time - offsetOf(g, v), 0), v.duration || 0);
+			if (Math.abs(v.currentTime - t) > 0.05) seekTo(v, t);
+		}
 	}
 
-	function restart(group: Group) {
-		if (!group.visible || group.userPaused) return;
-		quietly(group, () => {
-			for (const v of group.clips) seekTo(v, 0);
-			for (const v of group.clips) void v.play().catch(() => {});
-		});
+	// While a group plays, start waiting clips on time and catch up any that drift
+	function tick(g: Group) {
+		if (!g.playing) return;
+		const lead = leadOf(g);
+		const now = lead.currentTime;
+		for (const v of g.clips) {
+			if (v === lead) continue;
+			const t = now - offsetOf(g, v);
+			if (t <= 0) {
+				if (!v.paused) v.pause();
+				if (v.currentTime !== 0 && !v.seeking) seekTo(v, 0);
+			} else if (t < v.duration) {
+				if (v.paused) void v.play().catch(() => {});
+				if (!v.seeking && Math.abs(v.currentTime - t) > 0.1) seekTo(v, t);
+			}
+		}
+		requestAnimationFrame(() => tick(g));
+	}
+
+	function playAll(g: Group) {
+		if (g.playing) return;
+		g.playing = true;
+		const now = groupTime(g);
+		if (now >= lengthOf(g) - 0.05) {
+			align(g, 0);
+		}
+		for (const v of g.clips) {
+			if (groupTime(g) - offsetOf(g, v) >= 0 && v.currentTime < v.duration) void v.play().catch(() => {});
+		}
+		requestAnimationFrame(() => tick(g));
+	}
+
+	function pauseAll(g: Group) {
+		g.playing = false;
+		for (const v of g.clips) v.pause();
+	}
+
+	function restart(g: Group) {
+		if (!g.visible || g.userPaused) return;
+		pauseAll(g);
+		align(g, 0);
+		playAll(g);
 	}
 
 	function addToGroup(video: HTMLVideoElement) {
 		const key = video.closest(".case-section__clips") ?? video;
 		let group = groups.get(key);
 		if (!group) {
-			group = { clips: [], visible: false, userPaused: false, busy: 0 };
+			group = { clips: [], offsets: new Map(), visible: false, userPaused: false, playing: false };
 			groups.set(key, group);
 			groupOf.set(key, group);
 		}
 		group.clips.push(video);
 		const g = group;
-		const others = () => g.clips.filter((v) => v !== video);
 
 		video.addEventListener("ended", () => {
-			if (g.clips.every(atEnd)) restart(g);
+			if (video === leadOf(g)) {
+				g.playing = false;
+				restart(g);
+			}
 		});
+		// The visitor pressed play or pause on this clip: do the same for the group
 		video.addEventListener("play", () => {
-			if (g.busy) return;
+			if (g.playing) return;
 			g.userPaused = false;
-			if (g.clips.every(atEnd)) restart(g);
-			else playAll(g);
+			playAll(g);
 		});
 		video.addEventListener("pause", () => {
-			if (g.busy || atEnd(video)) return;
+			if (!g.playing || video.ended) return;
+			// A waiting clip is paused by the script, not the visitor
+			if (video !== leadOf(g) && groupTime(g) - offsetOf(g, video) <= 0) return;
 			g.userPaused = true;
 			pauseAll(g);
 		});
+		// The visitor scrubbed this clip: move the others to the same moment
 		video.addEventListener("seeked", () => {
 			const wanted = scriptSeeks.get(video);
 			if (wanted !== undefined) {
 				scriptSeeks.delete(video);
 				if (Math.abs(video.currentTime - wanted) < 0.05) return;
 			}
-			for (const v of others()) seekTo(v, Math.min(video.currentTime, v.duration || 0));
+			align(g, video.currentTime + offsetOf(g, video));
 		});
-		// The first clip leads; if another falls behind (for example while it buffers), catch it up
-		if (g.clips.length === 1) {
-			video.addEventListener("timeupdate", () => {
-				if (g.busy || video.paused || video.seeking) return;
-				for (const v of others()) {
-					if (atEnd(v) || v.seeking || video.currentTime >= v.duration) continue;
-					if (Math.abs(v.currentTime - video.currentTime) > 0.1) {
-						seekTo(v, video.currentTime);
-					}
-				}
-			});
-		}
 	}
 
 	const groupObserver =
@@ -551,11 +593,12 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 						const group = groupOf.get(entry.target);
 						if (!group) continue;
 						group.visible = entry.isIntersecting;
-						if (!group.visible) pauseAll(group);
-						else if (group.userPaused) continue;
-						else if (group.clips.every((v) => atEnd(v) || v.currentTime === 0)) {
-							void Promise.all(group.clips.map(ready)).then(() => restart(group));
-						} else playAll(group);
+						if (!group.visible) {
+							if (group.playing) pauseAll(group);
+						} else if (!group.userPaused) {
+							if (groupTime(group) === 0) restart(group);
+							else playAll(group);
+						}
 					}
 				})
 			: null;
@@ -574,13 +617,17 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 			video.loop = false;
 			addToGroup(video);
 		}),
-	).then(() => {
+	).then(async () => {
+		for (const group of groups.values()) {
+			await Promise.all(group.clips.map(ready));
+			computeOffsets(group);
+		}
 		if (reduceMotion) return;
 		for (const [key, group] of groups) {
 			if (groupObserver) groupObserver.observe(key);
 			else {
 				group.visible = true;
-				void Promise.all(group.clips.map(ready)).then(() => restart(group));
+				restart(group);
 			}
 		}
 	});
