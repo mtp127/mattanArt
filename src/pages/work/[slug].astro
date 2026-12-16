@@ -462,6 +462,16 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 		video.addEventListener("ended", () => {
 			if (g.clips.every((v) => v.ended)) restart(g);
 		});
+		// The first clip leads; if another falls behind (for example while it buffers), catch it up
+		if (g.clips.length === 1) {
+			video.addEventListener("timeupdate", () => {
+				const lead = g.clips[0];
+				for (const v of g.clips.slice(1)) {
+					if (v.ended || v.seeking || lead.currentTime >= v.duration) continue;
+					if (Math.abs(v.currentTime - lead.currentTime) > 0.1) v.currentTime = lead.currentTime;
+				}
+			});
+		}
 	}
 
 	const groupObserver =
