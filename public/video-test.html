@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video scroll test</title>
+<style>
+	body { margin: 0; padding: 40px 6vw 120vh; font: 15px/1.4 system-ui, sans-serif; background: #f7f6f9; color: #1a1a1a; }
+	h1 { font-size: 20px; font-weight: 500; }
+	p { max-width: 60ch; }
+	.row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 40px 0 80px; }
+	.cell b { display: block; font-size: 28px; margin-bottom: 6px; }
+	.cell small { display: block; color: #666; margin-bottom: 10px; min-height: 2.8em; }
+	.media { border-radius: 6px; overflow: hidden; aspect-ratio: 16 / 9; background: #e9e6ee; }
+	.media video { display: block; width: 100%; height: 100%; object-fit: cover; }
+	/* B: keeps the clip inside the page's own drawing at all times */
+	.b video { opacity: 0.999; }
+	/* C: gives the clip its own layer at all times */
+	.c video { transform: translateZ(0); will-change: transform; }
+</style>
+</head>
+<body>
+<h1>Which clip stays the same while you scroll?</h1>
+<p>Scroll slowly up and down over each row. Tell Claude which letter (A, B or C) stays equally sharp while scrolling and when stopped, and whether any of them looks softer than A at rest.</p>
+
+<div class="row">
+	<div class="cell a"><b>A</b><small>As on the site now</small><div class="media"><video src="/_emdash/api/media/file/01MA08YBK8QW5PADQYSCRTD5BA.mp4" muted loop autoplay playsinline></video></div></div>
+	<div class="cell b"><b>B</b><small>Always drawn by the page</small><div class="media"><video src="/_emdash/api/media/file/01MA08YBK8QW5PADQYSCRTD5BA.mp4" muted loop autoplay playsinline></video></div></div>
+	<div class="cell c"><b>C</b><small>Own layer</small><div class="media"><video src="/_emdash/api/media/file/01MA08YBK8QW5PADQYSCRTD5BA.mp4" muted loop autoplay playsinline></video></div></div>
+</div>
+
+<div class="row">
+	<div class="cell a"><b>A</b><small>As on the site now</small><div class="media"><video src="/_emdash/api/media/file/01M9ZPJE3ZESMT15C7KADGMMHV.mp4" muted loop autoplay playsinline></video></div></div>
+	<div class="cell b"><b>B</b><small>Always drawn by the page</small><div class="media"><video src="/_emdash/api/media/file/01M9ZPJE3ZESMT15C7KADGMMHV.mp4" muted loop autoplay playsinline></video></div></div>
+	<div class="cell c"><b>C</b><small>Own layer</small><div class="media"><video src="/_emdash/api/media/file/01M9ZPJE3ZESMT15C7KADGMMHV.mp4" muted loop autoplay playsinline></video></div></div>
+</div>
+</body>
+</html>
