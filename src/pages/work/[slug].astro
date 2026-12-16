@@ -180,11 +180,9 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 							src={mainVideo}
 							poster={coverPoster}
 							controls
-							autoplay
-							muted
-							loop
 							playsinline
 							preload="metadata"
+							data-auto
 						/>
 					</div>
 				</div>
@@ -307,12 +305,9 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 														disableremoteplayback
 														src={c.video}
 														poster={c.poster}
-														autoplay
-														muted
-														loop
 														playsinline
 														preload="metadata"
-														data-loop
+														data-auto
 													/>
 												) : (
 													<img src={c.poster} alt={c.caption ?? ""} loading="lazy" />
@@ -393,22 +388,75 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 </Base>
 
 <script>
-	// Looping clips pause for reduced motion and play only while on screen
-	const clips = document.querySelectorAll<HTMLVideoElement>("video[data-loop]");
-	if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-		for (const clip of clips) {
-			clip.removeAttribute("autoplay");
-			clip.pause();
+	// Videos with a sound track wait paused, so pressing play plays them with sound.
+	// Silent clips loop on mute, only while on screen and not for reduced motion.
+	const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+	const observer =
+		"IntersectionObserver" in window
+			? new IntersectionObserver((entries) => {
+					for (const entry of entries) {
+						const clip = entry.target as HTMLVideoElement;
+						if (entry.isIntersecting) void clip.play().catch(() => {});
+						else clip.pause();
+					}
+				})
+			: null;
+
+	const ascii = (s: string) => Array.from(s, (c) => c.charCodeAt(0));
+	const MOOV = ascii("moov");
+	const SOUN = ascii("soun");
+	const contains = (bytes: Uint8Array, needle: number[]) => {
+		outer: for (let i = 0; i <= bytes.length - needle.length; i++) {
+			for (let j = 0; j < needle.length; j++) if (bytes[i + j] !== needle[j]) continue outer;
+			return true;
 		}
-	} else if ("IntersectionObserver" in window) {
-		const observer = new IntersectionObserver((entries) => {
-			for (const entry of entries) {
-				const clip = entry.target as HTMLVideoElement;
-				if (entry.isIntersecting) void clip.play().catch(() => {});
-				else clip.pause();
+		return false;
+	};
+
+	// Reads the start of the file and looks for an audio track in its header.
+	// If the header isn't there, assume sound so nothing plays muted by mistake.
+	async function hasSound(src: string): Promise<boolean> {
+		try {
+			const res = await fetch(src, { headers: { Range: "bytes=0-262143" } });
+			const reader = res.body?.getReader();
+			if (!reader) return true;
+			const chunks: Uint8Array[] = [];
+			let size = 0;
+			while (size < 262144) {
+				const { done, value } = await reader.read();
+				if (done) break;
+				chunks.push(value);
+				size += value.length;
 			}
+			void reader.cancel().catch(() => {});
+			const bytes = new Uint8Array(size);
+			let at = 0;
+			for (const c of chunks) {
+				bytes.set(c, at);
+				at += c.length;
+			}
+			if (!contains(bytes, MOOV)) return true;
+			return contains(bytes, SOUN);
+		} catch {
+			return true;
+		}
+	}
+
+	for (const video of document.querySelectorAll<HTMLVideoElement>("video[data-auto]")) {
+		const src = video.currentSrc || video.src;
+		if (!src) continue;
+		void hasSound(src).then((sound) => {
+			if (sound) {
+				video.muted = false;
+				video.controls = true;
+				return;
+			}
+			video.muted = true;
+			video.loop = true;
+			if (reduceMotion) return;
+			if (observer) observer.observe(video);
+			else void video.play().catch(() => {});
 		});
-		for (const clip of clips) observer.observe(clip);
 	}
 </script>
 
