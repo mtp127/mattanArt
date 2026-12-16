@@ -507,6 +507,25 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 	// seeking: every seek makes the browser redecode from a keyframe, which
 	// shows as the picture going soft and flashing.
 	const lastSeek = new WeakMap<HTMLVideoElement, number>();
+	// play() takes a moment to actually start, so a waiting clip is started that
+	// much early. Each clip learns its own start-up time; 0.15s until it has one.
+	const startDelay = new WeakMap<HTMLVideoElement, number>();
+	const playAsked = new WeakMap<HTMLVideoElement, number>();
+	function startPlaying(v: HTMLVideoElement) {
+		if (!playAsked.has(v)) {
+			playAsked.set(v, performance.now());
+			v.addEventListener(
+				"playing",
+				() => {
+					const asked = playAsked.get(v);
+					playAsked.delete(v);
+					if (asked !== undefined) startDelay.set(v, Math.min(1, (performance.now() - asked) / 1000));
+				},
+				{ once: true },
+			);
+		}
+		void v.play().catch(() => playAsked.delete(v));
+	}
 	function tick(g: Group) {
 		if (!g.playing) return;
 		const lead = leadOf(g);
@@ -515,7 +534,8 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 		for (const v of g.clips) {
 			if (v === lead) continue;
 			const t = now - offsetOf(g, v);
-			if (t <= 0) {
+			const early = Math.max(0.15, startDelay.get(v) ?? 0);
+			if (t <= -early) {
 				if (!v.paused) v.pause();
 				v.playbackRate = 1;
 				if (v.currentTime !== 0 && !v.seeking) seekTo(v, 0);
@@ -523,13 +543,13 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 			}
 			if (t >= v.duration) continue;
 			if (v.paused) {
-				void v.play().catch(() => {});
+				startPlaying(v);
 				continue;
 			}
 			if (v.seeking) continue;
-			const drift = v.currentTime - t;
-			if (Math.abs(drift) > 0.75 && clock - (lastSeek.get(v) ?? 0) > 2000) {
-				// Far out (for example after buffering): one seek, then let it settle
+			const drift = v.currentTime - Math.max(t, 0);
+			if (Math.abs(drift) > 0.25 && t > 0 && clock - (lastSeek.get(v) ?? 0) > 2000) {
+				// Well out (a slow start, or after buffering): one seek, then let it settle
 				lastSeek.set(v, clock);
 				v.playbackRate = 1;
 				seekTo(v, t);
