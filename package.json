@@ -12,6 +12,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "deploy": "astro build && wrangler deploy",
+    "deploy:staging": "CLOUDFLARE_ENV=staging astro build && wrangler deploy",
     "typecheck": "astro check"
   },
   "dependencies": {

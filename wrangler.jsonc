@@ -30,4 +30,33 @@
 	"triggers": {
 		"crons": ["* * * * *"],
 	},
+	// Staging: a second worker on the same database, media and rooms, for trying
+	// page changes before they go live. Content edits made through its admin
+	// change the live site's content too. Deploy with `npm run deploy:staging`.
+	"env": {
+		"staging": {
+			"name": "mattanart-staging",
+			"d1_databases": [
+				{
+					"binding": "DB",
+					"database_name": "mattanart",
+					"database_id": "db7e4d6d-2bf5-4191-8757-44665d5aac24",
+				},
+			],
+			"r2_buckets": [
+				{
+					"binding": "MEDIA",
+					"bucket_name": "mattanart-media",
+				},
+			],
+			"durable_objects": {
+				"bindings": [
+					{ "name": "EMDASH_ROOMS", "class_name": "EmDashRoom", "script_name": "mattanart" },
+				],
+			},
+			"triggers": {
+				"crons": [],
+			},
+		},
+	},
 }
