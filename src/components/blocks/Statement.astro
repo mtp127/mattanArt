@@ -1,7 +1,6 @@
 ---
 import type { BlockComponentProps } from "emdash/ui";
 import type { PageLayoutBlock } from "../../../emdash-env";
-import { TOOLS } from "../../site";
 
 type StatementBlock = Extract<PageLayoutBlock, { _type: "portfolio_statement" }>;
 type Props = BlockComponentProps<StatementBlock>;
@@ -15,7 +14,6 @@ const Heading = index === 0 ? "h1" : "h2";
 	<Heading class="intro__statement">{value.text.trim()}</Heading>
 	<div class="intro__aside">
 		{label && <p>{label}</p>}
-		{TOOLS.length > 0 && <p class="intro__tools">{TOOLS.join(" · ")}</p>}
 	</div>
 </section>
 

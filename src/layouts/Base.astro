@@ -4,7 +4,8 @@ import { EmDashBodyEnd, EmDashBodyStart, EmDashHead } from "emdash/ui";
 import { createPublicPageContext } from "emdash/page";
 import { Font } from "astro:assets";
 import { getSocialLinks } from "../utils/social";
-import { CONTACT_EMAIL, PROFILE_LINKS } from "../site";
+import { HIDDEN_PROFILES } from "../site";
+import LinkedInLink from "../components/LinkedInLink.astro";
 import "../styles/tokens.css";
 import "../styles/prose.css";
 import "../styles/theme.css";
@@ -147,18 +148,6 @@ const year = new Date().getFullYear();
 			title={`${siteTitle} RSS Feed`}
 			href="/rss.xml"
 		/>
-		<script is:inline>
-			// Apply an explicit theme choice immediately to prevent flash.
-			// With no cookie, color-scheme: light dark follows the OS.
-			(function () {
-				var c = document.cookie;
-				var i = c.indexOf("theme=");
-				var theme = i >= 0 ? c.slice(i + 6).split(";")[0] : null;
-				if (theme === "dark" || theme === "light") {
-					document.documentElement.classList.add(theme);
-				}
-			})();
-		</script>
 	</head>
 	<body>
 		<EmDashBodyStart page={pageCtx} />
@@ -223,13 +212,11 @@ const year = new Date().getFullYear();
 			<div class="frame site-footer__inner">
 				<div class="site-footer__contact">
 					<h2 class="label">Contact</h2>
-					<a href={`mailto:${CONTACT_EMAIL}`} class="site-footer__email">
-						{CONTACT_EMAIL}
-					</a>
+					<LinkedInLink class="site-footer__email" />
 				</div>
 				<ul class="site-footer__links" role="list">
 					{
-						[...PROFILE_LINKS, ...socialLinks].map((link) => (
+						socialLinks.filter((link) => !HIDDEN_PROFILES.test(link.href)).map((link) => (
 							<li>
 								<a href={link.href} rel="me noopener" target="_blank">
 									{link.label}
@@ -274,24 +261,6 @@ const year = new Date().getFullYear();
 					box-sizing: border-box;
 					margin: 0;
 					padding: 0;
-				}
-
-				/*
-				 * Design tokens live in src/styles/tokens.css. Colors are
-				 * defined with light-dark(); these rules pin the scheme when
-				 * the footer switcher sets an explicit choice. With no class,
-				 * color-scheme: light dark follows the OS preference. The
-				 * @supports guard keeps the toggle from forcing dark UA form
-				 * controls on browsers stuck on the plain-light fallback.
-				 */
-				@supports (color: light-dark(#000, #fff)) {
-					:root.light {
-						color-scheme: light;
-					}
-
-					:root.dark {
-						color-scheme: dark;
-					}
 				}
 
 				html {

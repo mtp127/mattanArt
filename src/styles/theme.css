@@ -1,31 +1,31 @@
 /*
-  theme.css -- the site's look: a dark charcoal ground with one muted
+  theme.css -- the site's look: a light, slightly cool ground with one
   violet accent, Space Grotesk headings, Inter body text and JetBrains
   Mono labels. These unlayered values beat the defaults in tokens.css.
 
-  The site is dark only, so every color is a plain value rather than
-  light-dark().
+  The site is light only (no dark mode), so every color is a plain
+  value rather than light-dark().
 */
 
 :root,
 :root.light,
 :root.dark {
-	color-scheme: dark;
+	color-scheme: light;
 
-	--color-bg: #111014;
-	--color-surface: #18161c;
-	--color-fill: #1e1b23; /* image and video placeholders */
-	--color-text: #edebf0;
-	--color-text-secondary: #cfcbd6;
-	--color-muted: #a9a4b3; /* labels and meta; 7:1 on the ground */
-	--color-subtle: #8e889a; /* small mono notes; 5.3:1 on the ground */
-	--color-border: #2a2730;
-	--color-border-strong: #45404e;
-	--color-accent: #b9a3e3;
-	--color-on-accent: #15121a;
+	--color-bg: #f7f6f9;
+	--color-surface: #ffffff;
+	--color-fill: #e9e6ee; /* image and video placeholders */
+	--color-text: #17151b;
+	--color-text-secondary: #3b3742;
+	--color-muted: #5c5766; /* labels and meta; 6.6:1 on the ground */
+	--color-subtle: #6b6575; /* small mono notes; 5.3:1 on the ground */
+	--color-border: #e1dde7;
+	--color-border-strong: #c6c0cf;
+	--color-accent: #6446b8;
+	--color-on-accent: #ffffff;
 	--color-brand: var(--color-accent);
 	--color-on-brand: var(--color-on-accent);
-	--color-image-outline: rgb(255 255 255 / 0.06);
+	--color-image-outline: rgb(0 0 0 / 0.06);
 
 	--font-heading: var(--font-display, var(--font-sans, system-ui, sans-serif));
 	--font-body: var(--font-sans, system-ui, sans-serif);

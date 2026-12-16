@@ -1,11 +1,11 @@
 ---
 import { absoluteImageUrl, fileUrl } from "../utils/media";
-import { getSelectedWork, splitBySection } from "../utils/selected-work";
+import { getSelectedWork, newestFirst } from "../utils/selected-work";
 
 // The Current work project with a Home hero label leads the home page;
 // without one, the newest Current work project with a video does.
 const { entries } = await getSelectedWork();
-const { current } = splitBySection(entries);
+const current = newestFirst(entries);
 const getPublicMediaUrl = Astro.locals.emdash?.getPublicMediaUrl;
 const lead =
 	current.find((project) => project.data.kicker?.trim() && project.data.video) ??
@@ -93,6 +93,12 @@ const text = (lead?.data.hero_text ?? lead?.data.summary)?.trim();
 		gap: var(--spacing-lg);
 		padding: 7.5rem clamp(1.25rem, 3vw, 2.5rem) clamp(1.25rem, 2.5vw, 2.25rem);
 		background: linear-gradient(to top, rgb(10 9 12 / 0.92), rgb(10 9 12 / 0));
+		/* Text over the video stays light on the dark fade */
+		--color-text: #f4f2f7;
+		--color-text-secondary: #ddd8e4;
+		--color-accent: #cbbaec;
+		--color-on-accent: #15121a;
+		color: var(--color-text);
 	}
 
 	.hero__text {
@@ -140,7 +146,7 @@ const text = (lead?.data.hero_text ?? lead?.data.summary)?.trim();
 	}
 
 	.hero__cta:is(:hover, :focus-visible) {
-		background: #cbbaec;
+		background: #ded3f4;
 	}
 
 	/* On phones the text sits under the video, not over it */
@@ -164,6 +170,14 @@ const text = (lead?.data.hero_text ?? lead?.data.summary)?.trim();
 			position: static;
 			padding: var(--spacing-lg) 0 0;
 			background: none;
+			--color-text: inherit;
+			--color-text-secondary: inherit;
+			--color-accent: inherit;
+			--color-on-accent: inherit;
+		}
+
+		.hero__cta:is(:hover, :focus-visible) {
+			background: #4f3699;
 		}
 	}
 </style>

@@ -1,13 +1,13 @@
 ---
 import {
 	decodeSlug,
-	getEmDashCollection,
 	getEmDashEntry,
 	getSeoMeta,
 } from "emdash";
 import { Image, PortableText } from "emdash/ui";
 import Base from "../../layouts/Base.astro";
 import { absoluteImageUrl, fileUrl } from "../../utils/media";
+import { getSelectedWork, newestFirst } from "../../utils/selected-work";
 
 const slug = decodeSlug(Astro.params.slug);
 
@@ -27,29 +27,16 @@ if (!project) {
 	return Astro.rewrite("/404");
 }
 
-// The next project is the next older one, so the links walk the whole
-// archive. The range includes this project and any that share its publish
-// date, so the next one is whichever entry follows this project in the same
-// order; the oldest project gets none. Without a date (a draft in preview)
-// the next is the newest project.
-const publishedAt = project.data.publishedAt;
-const olderResult = await getEmDashCollection("projects", {
-	orderBy: { published_at: "desc" },
-	limit: 4,
-	...(publishedAt
-		? { where: { published_at: { lte: publishedAt.toISOString() } } }
-		: {}),
-});
-if (olderResult.error) throw olderResult.error;
-const { entries: olderProjects, cacheHint: olderCacheHint } = olderResult;
-const currentIndex = olderProjects.findIndex((p) => p.id === project.id);
-const nextProject =
-	currentIndex >= 0
-		? olderProjects[currentIndex + 1]
-		: olderProjects.find((p) => p.id !== project.id);
+// The next project follows the home page order (most recent first); the last wraps to the first
+const allResult = await getSelectedWork();
+if (allResult.error) throw allResult.error;
+const ordered = newestFirst(allResult.entries);
+const currentIndex = ordered.findIndex((p) => p.id === project.id);
+const nextCandidate = ordered[(currentIndex + 1) % Math.max(ordered.length, 1)];
+const nextProject = nextCandidate && nextCandidate.id !== project.id ? nextCandidate : undefined;
 if (Astro.cache?.enabled) {
 	Astro.cache.set(projectCacheHint);
-	Astro.cache.set(olderCacheHint);
+	Astro.cache.set(allResult.cacheHint);
 }
 
 function safeExternalUrl(value: string | undefined): string | undefined {
@@ -64,7 +51,9 @@ function safeExternalUrl(value: string | undefined): string | undefined {
 	}
 }
 
-const projectUrl = safeExternalUrl(project.data.url);
+const rawProjectUrl = safeExternalUrl(project.data.url);
+// ArtStation links aren't shown on the site
+const projectUrl = rawProjectUrl && !/artstation\.com/i.test(rawProjectUrl) ? rawProjectUrl : undefined;
 const seo = getSeoMeta(project, {
 	siteUrl: Astro.url.origin,
 	path: `/work/${slug}`,
@@ -119,8 +108,8 @@ const sections = (project.data.breakdown ?? []).map((item) => {
 		clip(item.video_1, item.poster_1, item.caption_1),
 		clip(item.video_2, item.poster_2, item.caption_2),
 	].filter((c): c is Clip => c !== null);
-	// One tall or square clip sits beside the text instead of under it
-	const side = clips.length === 1 && clips[0].ratio < 1.3;
+	// Text sits beside its clips, so it can be read next to what it describes
+	const side = clips.length > 0;
 	return { ...item, clips, side };
 });
 
@@ -156,7 +145,7 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 >
 	<article class="case">
 		<header class="case-head frame">
-			<a href="/#current" class="case-back">← All work</a>
+			<a href="/#projects" class="case-back">← All work</a>
 			<h1 class="case-title" {...project.edit.title}>
 				{project.data.title || "Untitled"}
 			</h1>
@@ -294,8 +283,8 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 								<div class="case-section__clips">
 									{section.clips.map((c) => (
 										<figure
-											class="case-clip"
-											style={`--ratio: ${c.ratio}; flex-grow: ${Math.round(c.ratio * 100)}`}
+											class:list={["case-clip", { "case-clip--tall": c.ratio < 1.3 }]}
+											style={`--ratio: ${c.ratio}`}
 										>
 											<div class="case-clip__media media">
 												{c.video ? (
@@ -367,9 +356,20 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 				<section class="case-credits frame" aria-labelledby="case-credits-heading">
 					<h2 class="case-credits__heading" id="case-credits-heading">{team ? "Team" : "Credits"}</h2>
 					<ul role="list" {...project.edit.credits}>
-						{credits.map((line) => (
-							<li>{line}</li>
-						))}
+						{credits.map((line) => {
+							// "Name, role" shows the name and the role in two aligned columns
+							const at = line.indexOf(",");
+							return at > 0 ? (
+								<li>
+									<span class="case-credits__name">{line.slice(0, at)}</span>
+									<span class="case-credits__role">{line.slice(at + 1).trim()}</span>
+								</li>
+							) : (
+								<li>
+									<span class="case-credits__name">{line}</span>
+								</li>
+							);
+						})}
 					</ul>
 				</section>
 			)
@@ -377,7 +377,7 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 	</article>
 
 	<nav class="case-next frame" aria-label="More work">
-		<a href="/#current" class="case-next__back">← Back to all work</a>
+		<a href="/#projects" class="case-next__back">← Back to all work</a>
 		{
 			nextProject && (
 				<a href={`/work/${nextProject.id}`} class="case-next__link">
@@ -688,7 +688,8 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 	}
 
 	.case-section--side {
-		flex-flow: row wrap;
+		display: grid;
+		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
 		align-items: center;
 		gap: 2.5rem 4rem;
 	}
@@ -700,8 +701,10 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 		max-width: 45rem;
 	}
 
-	.case-section--side .case-section__text {
-		flex: 1 1 22.5rem;
+	@media (max-width: 899px) {
+		.case-section--side {
+			grid-template-columns: minmax(0, 1fr);
+		}
 	}
 
 	.case-section__label {
@@ -726,22 +729,22 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 
 	.case-section__clips {
 		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-start;
+		flex-direction: column;
 		gap: 1.5rem;
-	}
-
-	.case-section--side .case-section__clips {
-		flex: 1 1 30rem;
-		max-width: 37.5rem;
+		min-width: 0;
 	}
 
 	.case-clip {
-		flex-basis: 18rem;
 		display: flex;
 		flex-direction: column;
 		gap: 0.625rem;
 		min-width: 0;
+	}
+
+	/* Square and tall clips don't grow taller than the screen */
+	.case-clip--tall {
+		width: 100%;
+		max-width: min(36rem, calc(80vh * var(--ratio)));
 	}
 
 	.case-clip__media {
@@ -812,12 +815,31 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 
 	.case-credits ul {
 		flex: 1 1 30rem;
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-		gap: 0.625rem 2rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.625rem;
 		list-style: none;
 		font-size: 0.9375rem;
-		color: var(--color-text-secondary);
+	}
+
+	.case-credits li {
+		display: grid;
+		grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr);
+		gap: 0.25rem 2rem;
+	}
+
+	.case-credits__name {
+		color: var(--color-text);
+	}
+
+	.case-credits__role {
+		color: var(--color-muted);
+	}
+
+	@media (max-width: 599px) {
+		.case-credits li {
+			grid-template-columns: minmax(0, 1fr);
+		}
 	}
 
 	/* Next project */

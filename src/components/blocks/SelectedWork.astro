@@ -3,11 +3,7 @@ import type { BlockComponentProps } from "emdash/ui";
 import type { PageLayoutBlock } from "../../../emdash-env";
 import ClipCard from "../ClipCard.astro";
 import { absoluteImageUrl, fileUrl } from "../../utils/media";
-import {
-	getSelectedWork,
-	splitBySection,
-	OLDER_WORK,
-} from "../../utils/selected-work";
+import { getSelectedWork, newestFirst } from "../../utils/selected-work";
 
 type SelectedWorkBlock = Extract<
 	PageLayoutBlock,
@@ -17,7 +13,7 @@ type Props = BlockComponentProps<SelectedWorkBlock>;
 
 const { value, blockKey } = Astro.props;
 const { entries: projects } = await getSelectedWork();
-const { current, older } = splitBySection(projects);
+const ordered = newestFirst(projects);
 const isLoggedIn = Boolean(Astro.locals.user);
 const idPrefix = encodeURIComponent(blockKey);
 const getPublicMediaUrl = Astro.locals.emdash?.getPublicMediaUrl;
@@ -43,39 +39,20 @@ function cardProps(project: (typeof projects)[number]) {
 {
 	projects.length > 0 ? (
 		<>
-			{current.length > 0 && (
-				<section class="work frame" id="current" aria-labelledby={`${idPrefix}-current`}>
-					<div class="work__head">
-						<h2 class="label work__heading" id={`${idPrefix}-current`}>
-							{value.heading || "Current work"}
-						</h2>
-						<p class="work__note">Clips play on their own, sound off</p>
-					</div>
-					<ul class="work__grid work__grid--large" role="list">
-						{current.map((project, i) => (
-							<li>
-								<ClipCard {...cardProps(project)} priority={i === 0} />
-							</li>
-						))}
-					</ul>
-				</section>
-			)}
-			{older.length > 0 && (
-				<section class="work frame" id="older" aria-labelledby={`${idPrefix}-older`}>
-					<div class="work__head">
-						<h2 class="label work__heading" id={`${idPrefix}-older`}>
-							{OLDER_WORK}
-						</h2>
-					</div>
-					<ul class="work__grid work__grid--small" role="list">
-						{older.map((project) => (
-							<li>
-								<ClipCard {...cardProps(project)} clip={undefined} size="small" />
-							</li>
-						))}
-					</ul>
-				</section>
-			)}
+			<section class="work frame" id="projects" aria-labelledby={`${idPrefix}-projects`}>
+				<div class="work__head">
+					<h2 class="label work__heading" id={`${idPrefix}-projects`}>
+						Projects
+					</h2>
+				</div>
+				<ul class="work__grid" role="list">
+					{ordered.map((project, i) => (
+						<li>
+							<ClipCard {...cardProps(project)} priority={i === 0} />
+						</li>
+					))}
+				</ul>
+			</section>
 		</>
 	) : (
 		<section class="frame work">
@@ -138,25 +115,14 @@ function cardProps(project: (typeof projects)[number]) {
 		font-weight: 500;
 	}
 
-	.work__note {
-		font-family: var(--font-label);
-		font-size: 0.8125rem;
-		color: var(--color-subtle);
-	}
-
 	.work__grid {
 		display: grid;
 		list-style: none;
 	}
 
-	.work__grid--large {
+	.work__grid {
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
 		gap: 2.5rem 1.75rem;
-	}
-
-	.work__grid--small {
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-		gap: 1.75rem;
 	}
 
 	.work__empty {
