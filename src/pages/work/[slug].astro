@@ -501,20 +501,41 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 		}
 	}
 
-	// While a group plays, start waiting clips on time and catch up any that drift
+	// While a group plays, start waiting clips on time and keep them in step.
+	// Small drift is corrected by playing a touch faster or slower, never by
+	// seeking: every seek makes the browser redecode from a keyframe, which
+	// shows as the picture going soft and flashing.
+	const lastSeek = new WeakMap<HTMLVideoElement, number>();
 	function tick(g: Group) {
 		if (!g.playing) return;
 		const lead = leadOf(g);
 		const now = lead.currentTime;
+		const clock = performance.now();
 		for (const v of g.clips) {
 			if (v === lead) continue;
 			const t = now - offsetOf(g, v);
 			if (t <= 0) {
 				if (!v.paused) v.pause();
+				v.playbackRate = 1;
 				if (v.currentTime !== 0 && !v.seeking) seekTo(v, 0);
-			} else if (t < v.duration) {
-				if (v.paused) void v.play().catch(() => {});
-				if (!v.seeking && Math.abs(v.currentTime - t) > 0.1) seekTo(v, t);
+				continue;
+			}
+			if (t >= v.duration) continue;
+			if (v.paused) {
+				void v.play().catch(() => {});
+				continue;
+			}
+			if (v.seeking) continue;
+			const drift = v.currentTime - t;
+			if (Math.abs(drift) > 0.75 && clock - (lastSeek.get(v) ?? 0) > 2000) {
+				// Far out (for example after buffering): one seek, then let it settle
+				lastSeek.set(v, clock);
+				v.playbackRate = 1;
+				seekTo(v, t);
+			} else if (Math.abs(drift) > 0.03) {
+				v.playbackRate = Math.min(1.1, Math.max(0.9, 1 - drift * 0.5));
+			} else if (v.playbackRate !== 1) {
+				v.playbackRate = 1;
 			}
 		}
 		requestAnimationFrame(() => tick(g));
@@ -535,7 +556,10 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 
 	function pauseAll(g: Group) {
 		g.playing = false;
-		for (const v of g.clips) v.pause();
+		for (const v of g.clips) {
+			v.pause();
+			v.playbackRate = 1;
+		}
 	}
 
 	function restart(g: Group) {
