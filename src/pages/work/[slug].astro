@@ -442,7 +442,8 @@ const gallerySizes = "(min-width: 1440px) 680px, (min-width: 768px) 50vw, 100vw"
 			if (contains(bytes, MOOV)) return contains(bytes, SOUN);
 			// Some exports keep the header at the end of the file
 			const tail = await fetch(src, { headers: { Range: "bytes=-262144" } });
-			if (tail.status !== 206) return true;
+			// A cached file can come back whole (200) instead of the range: check all of it
+			if (tail.status !== 206 && tail.status !== 200) return true;
 			const end = new Uint8Array(await tail.arrayBuffer());
 			if (!contains(end, MOOV)) return true;
 			return contains(end, SOUN);
